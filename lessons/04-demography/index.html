@@ -262,44 +262,57 @@ img{max-width:100%}
 
   <div class="s01-cz">
   <h3 id="s01-zero">Coalescent theory from zero</h3>
-  <p>Everything in this lesson rests on one idea, and it needs no mathematics beyond fractions. We will build it in five small steps, each with a picture first. Two words before we start. A <dfn>gene copy</dfn> is one copy of one stretch of DNA: a <span class="tip" title="Diploid: carrying two copies of each chromosome, one from each parent.">diploid</span> animal carries two, so a population of N animals holds 2N copies. A <dfn>generation</dfn> here is one row of a picture: all the copies alive at one time.</p>
+  <p>Everything in this lesson rests on one idea, and it needs no mathematics beyond fractions. We will build it in five small steps, each with a picture first. First the words: each has one meaning here, and the text uses no other word for the same thing.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Word</th><th>What it means here</th></tr></thead>
+    <tbody>
+      <tr><td><b>copy</b></td><td>One copy of one stretch of DNA. A <span class="tip" title="Diploid: carrying two copies of each chromosome, one from each parent.">diploid</span> animal carries two, so 5 animals carry 10 copies, and N animals carry 2N.</td></tr>
+      <tr><td><b>generation</b></td><td>One row in the pictures: all the copies alive at one time.</td></tr>
+      <tr><td><b>parent copy</b></td><td>The copy, one row up, that a copy was copied from. Every copy has exactly one.</td></tr>
+      <tr><td><b>ancestor line</b></td><td>A copy, its parent copy, that copy's parent copy, and so on back in time. The technical word is <i>lineage</i>.</td></tr>
+      <tr><td><b>pair</b></td><td>Two copies picked today to compare, and with them their two ancestor lines.</td></tr>
+      <tr><td><b>meet</b></td><td>The two ancestor lines of a pair reach the same parent copy. That copy is their <b>common ancestor</b>, and from there back the two ancestor lines are one. The technical word is <i>coalesce</i>.</td></tr>
+      <tr><td><b>waiting time</b></td><td>How many generations back a pair goes before its two copies meet.</td></tr>
+      <tr><td><b>tree</b></td><td>The ancestor lines of several copies drawn together, joined where they meet.</td></tr>
+    </tbody>
+  </table></div>
 
-  <h4>Step 1. Forward in time: most lines die out</h4>
+  <h4>Step 1. Forward in time: most copies leave no descendants</h4>
   <figure>
     <div class="svgbox" id="s01-cz-f1"></div>
-    <figcaption><b>A toy population of 5 animals, so 10 gene copies per row.</b> Time runs down the page, from the oldest row to today. Each copy in a row picked its parent at random from the row above. <span id="s01-cz-f1n"></span></figcaption>
+    <figcaption><b>A toy population of 5 animals, so 10 copies per row.</b> Time runs down the page, from the oldest row to today. Each copy in a row picked its parent copy at random from the row above. <span id="s01-cz-f1n"></span></figcaption>
   </figure>
-  <p>This simple rule is the <span class="tip" title="Wright-Fisher model: an idealised population. Generations do not overlap, the size stays the same, and each new copy picks its parent at random from the previous generation, every parent being equally likely.">Wright-Fisher model</span>. Some copies are picked twice or more, and some are never picked, so their line ends there. Nothing about those copies was worse. It is chance alone, and this change by chance is called <span class="tip" title="Genetic drift: random change in how common a gene copy is, caused only by which copies happen to leave offspring. It is stronger in small populations.">genetic drift</span>. Rows are drawn sorted so that the lines do not cross; the place of a copy within a row means nothing.</p>
+  <p>This simple rule is the <span class="tip" title="Wright-Fisher model: an idealised population. Generations do not overlap, the size stays the same, and each new copy picks its parent at random from the previous generation, every parent being equally likely.">Wright-Fisher model</span>. Some copies are picked twice or more, and some are never picked, so nothing descends from them. Nothing about those copies was worse. It is chance alone, and this change by chance is called <span class="tip" title="Genetic drift: random change in how common a gene copy is, caused only by which copies happen to leave offspring. It is stronger in small populations.">genetic drift</span>. Rows are drawn sorted so that the lines do not cross; the place of a copy within a row means nothing.</p>
 
   <h4>Step 2. Turn it round: follow copies backward</h4>
   <figure>
     <div class="svgbox" id="s01-cz-f2"></div>
     <figcaption><b>The same population, read from the bottom up.</b> <span id="s01-cz-f2n"></span></figcaption>
   </figure>
-  <p>Now forget everyone else. We have sampled a few copies today, and we ask only where they came from. Each copy has exactly one parent copy, so following it back gives one line, called a <dfn>lineage</dfn>. All the faint copies have no descendants in our sample, and we can ignore them. That is what saves the work: instead of simulating a whole population forward, we follow a few lines backward. When two lines reach the same parent they <dfn>coalesce</dfn> (they meet), and from there on they are one line. The model of this backward process is the <dfn>coalescent</dfn> (Kingman 1982), and Nordborg (2007) gives its starting point as "the realization that the genealogy is usually easier to model backward in time".</p>
+  <p>Now forget everyone else. We have sampled a few copies today, and we ask only where they came from. Each copy has exactly one parent copy, so following it back, parent copy after parent copy, gives its ancestor line. All the faint copies have no descendants in our sample, and we can ignore them. That is what saves the work: instead of simulating a whole population forward, we follow a few ancestor lines backward. When two ancestor lines reach the same parent copy they meet: that copy is their common ancestor, and from there back they are one ancestor line. The model of this backward process is the <dfn>coalescent</dfn> (Kingman 1982), and Nordborg (2007) gives its starting point as "the realization that the genealogy is usually easier to model backward in time".</p>
 
-  <h4>Step 3. Two lines meet: count it</h4>
+  <h4>Step 3. Two copies meet: count the wait</h4>
   <figure>
     <div class="svgbox" id="s01-cz-f3a"></div>
-    <figcaption><b>One generation back.</b> Copy A has picked its parent. Copy B picks at random from the same 10 copies, so it picks the same one with a chance of 1 in 10. Nine times in ten the two lines stay apart and try again one generation further back.</figcaption>
+    <figcaption><b>One generation back.</b> Copy A has picked its parent. Copy B picks at random from the same 10 copies, so it picks the same one with a chance of 1 in 10. Nine times in ten the two ancestor lines stay apart and try again one generation further back.</figcaption>
   </figure>
-  <p>Now repeat that step until the two lines meet, and count the generations it took: that number is the <dfn>waiting time</dfn> of the pair. One pair tells little, because chance decides when it meets. So the computer did it for 100 pairs in a population of 5 animals (10 copies, chance 1 in 10 each generation) and for 100 pairs in a population of 20 animals (40 copies, chance 1 in 40). Then it sorted the 100 waiting times into groups: how many pairs met within 10 generations, how many within 11 to 20, and so on. Read each panel from left to right: tall bars on the left mean many pairs met quickly.</p>
+  <p>Now repeat that step until the two ancestor lines meet, and count the generations it took: that number is the <dfn>waiting time</dfn> of the pair. One pair tells little, because chance decides when it meets. So the computer did it for 100 pairs of copies in a population of 5 animals (10 copies, chance 1 in 10 each generation) and for 100 pairs in a population of 20 animals (40 copies, chance 1 in 40). Then it sorted the 100 waiting times into groups: how many pairs met within 10 generations, how many within 11 to 20, and so on. Read each panel from left to right: tall bars on the left mean many pairs met quickly.</p>
   <figure>
     <div class="svgbox" id="s01-cz-f3b"></div>
     <figcaption><b>How long 100 pairs waited, in two toy populations.</b> <span id="s01-cz-f3n"></span></figcaption>
   </figure>
   <p>The counting says what the formula says. If something has a chance of 1 in 10 each time, you wait 10 tries on average; at 1 in 40 you wait 40.</p>
   <div class="formula">meeting chance per generation = 1/(2N)<br>average wait = 2N generations</div>
-  <p>So <b>small populations meet sooner</b>. With few parents to choose from, two lines soon land on the same one. Look too at the shape. In both panels the first bar is the tallest and the bars thin out to the right (with some ups and downs, because 100 pairs is a small count): most pairs wait less than the average, and a few wait far longer. So a single pair can be far from 2N, and only many pairs together give the average.</p>
+  <p>So <b>small populations meet sooner</b>. With few parents to choose from, two ancestor lines soon reach the same parent copy. Look too at the shape. In both panels the first bar is the tallest and the bars thin out to the right (with some ups and downs, because 100 pairs is a small count): most pairs wait less than the average, and a few wait far longer. So a single pair can be far from 2N, and only many pairs together give the average.</p>
 
   <h4>Step 4. More than two copies: short tips, long deep branches</h4>
   <figure>
     <div class="svgbox" id="s01-cz-f4"></div>
-    <figcaption><b>An average tree of 6 copies, drawn to scale.</b> Each band is the time spent with a given number of lines. Bottom band: 6 lines make 15 possible pairs, so the first meeting comes after only 2N/15 generations on average. Top band: the last 2 lines are 1 pair, and wait 2N.</figcaption>
+    <figcaption><b>An average tree of 6 copies, drawn to scale.</b> Each band is the time spent with a given number of ancestor lines still apart. Bottom band: 6 ancestor lines, and any 2 of them can meet, which makes 15 possible pairs, so the first meeting comes after only 2N/15 generations on average. Top band: the last 2 ancestor lines are 1 pair, and wait 2N.</figcaption>
   </figure>
-  <p>Every pair of lines is a separate chance to meet. With 6 lines there are 15 pairs, so a meeting comes 15 times sooner than for one pair. Each meeting removes a line and the number of pairs falls quickly: 15, 10, 6, 3, 1. Meetings therefore come fast near the present and slowly at the end.</p>
-  <div class="formula">n lines make n(n − 1)/2 pairs<br>average wait with k lines ≈ 2N ÷ [k(k − 1)/2]<br>average height of the tree ≈ 4N (1 − 1/n)</div>
-  <p>The tree has short tips and long deep branches. The last two lines alone take 2N generations on average, while the whole tree stands 4N(1 − 1/n) high: that is more than half of the height, whatever the sample (for 6 copies 60 %, for 50 copies 51 %). Nordborg (2007) puts it the same way: the time with only two branches is "greater than half the expected total tree height". Adding more copies mostly adds short twigs near the present. This is also why two copies, the ones in one animal, already reach deep into the past.</p>
+  <p>Every pair is a separate chance to meet. With 6 ancestor lines there are 15 pairs, so a meeting comes 15 times sooner than for one pair. Each meeting turns two ancestor lines into one, and the number of pairs falls quickly: 15, 10, 6, 3, 1. Meetings therefore come fast near the present and slowly at the end.</p>
+  <div class="formula">n ancestor lines make n(n − 1)/2 pairs<br>average wait with k ancestor lines ≈ 2N ÷ [k(k − 1)/2]<br>average height of the tree ≈ 4N (1 − 1/n)</div>
+  <p>The tree has short tips and long deep branches. The last two ancestor lines alone take 2N generations on average, while the whole tree stands 4N(1 − 1/n) high: that is more than half of the height, whatever the sample (for 6 copies 60 %, for 50 copies 51 %). Nordborg (2007) puts it the same way: the time with only two branches is "greater than half the expected total tree height". Adding more copies mostly adds short twigs near the present. This is also why two copies, the ones in one animal, already reach deep into the past.</p>
 
   <h4>Step 5. Mutations fall on the branches: differences measure time</h4>
   <figure>
@@ -309,8 +322,8 @@ img{max-width:100%}
   <p>The tree comes first and mutations are scattered on it afterwards, like rain on branches. If a mutation does not change how many offspring a copy leaves (it is <span class="tip" title="Neutral: having no effect on survival or reproduction.">neutral</span>), it cannot change the tree, so the two can be treated separately (Nordborg 2007). A longer branch collects more mutations. Two copies differ at every mutation on the path that joins them, and that path has two arms, each as long as the time back to their ancestor. So the number of differences between two copies measures the time since they met. That is the reasoning behind the formula in <a href="#s01-clock">Heterozygosity is a clock</a>, below.</p>
 
   <section class="tool explain" aria-labelledby="s01-cz-h">
-    <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s01-cz-h">Watch lines meet in different populations</h3></div>
-    <p class="tool-note">A real Wright-Fisher population, generated anew each time. Today is the bottom row. All parent links are faint. Press <b>play</b> and the sampled lines (blue) climb back until they meet; orange rings mark meetings, the red ring the common ancestor. Each setting changes the width of the rows through time. These are tiny toy populations, so that you can see every copy.</p>
+    <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s01-cz-h">Watch ancestor lines meet in different populations</h3></div>
+    <p class="tool-note">A real Wright-Fisher population, generated anew each time. Today is the bottom row. All parent links are faint. Press <b>play</b> and the ancestor lines of the sampled copies (blue) climb back until they meet; orange rings mark meetings, the red ring the common ancestor. Each setting changes the width of the rows through time. These are tiny toy populations, so that you can see every copy.</p>
     <div class="controls" role="group" aria-label="Population setting">
       <div style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)">Setting
         <div class="seg" role="group" aria-label="Population setting" id="s01-cz-kind"><button type="button" data-v="const" aria-pressed="true">constant</button><button type="button" data-v="bott" aria-pressed="false">bottleneck</button><button type="button" data-v="exp" aria-pressed="false">expansion</button><button type="button" data-v="decl" aria-pressed="false">decline</button><button type="button" data-v="demes" aria-pressed="false">two demes</button></div></div>
@@ -341,8 +354,8 @@ img{max-width:100%}
     <p>This is an analogy, not biology. Take a class of 20 pupils. Every pupil points at random at one pupil of last year's class and calls that pupil their "parent". Last year's pupils did the same with the class before, and so on.</p>
     <p><b>Going forward:</b> some of last year's pupils are pointed at twice, some not at all. Those not chosen have no "descendants" in this year's class. It works like surnames in a village: a surname dies out when a generation happens to have no sons to carry it, and after enough time one surname can be all that is left, though it was no better than the others.</p>
     <p><b>Going backward:</b> choose two pupils of this year's class, Ana and Ben. Ana has pointed at someone. The chance that Ben pointed at the same person is 1 in 20. If not, look one class further back and try again. On average they share a "parent" after 20 classes: sometimes after 1, sometimes after 60. In a class of 5 it takes about 5.</p>
-    <p><b>All the pupils:</b> take the whole class of 20. There are 190 possible pairs, so someone meets almost at once. As the lines join, pairs get scarce, and the last two lines left take as long as any pair does, about 20 classes.</p>
-    <p><b>Marks on the way:</b> suppose each pupil copies the family recipe and makes a small random change now and then. Ana's and Ben's recipes differ by the changes on both lines since the shared "parent". Few differences mean a recent meeting, many a distant one. Where the analogy stops: a person has two parents and a surname follows one line of them, whereas a gene copy really does have just one parent copy. That is why the model works so simply for gene copies.</p>
+    <p><b>All the pupils:</b> take the whole class of 20. There are 190 possible pairs, so someone meets almost at once. As their ancestor lines join, pairs get scarce, and the last two ancestor lines left take as long as any pair does, about 20 classes.</p>
+    <p><b>Marks on the way:</b> suppose each pupil copies the family recipe and makes a small random change now and then. Ana's and Ben's recipes differ by the changes on both ancestor lines since the shared "parent". Few differences mean a recent meeting, many a distant one. Where the analogy stops: a person has two parents and a surname follows one line of them, whereas a gene copy really does have just one parent copy. That is why the model works so simply for gene copies.</p>
   </div></details>
 
   <h4>What this model assumes</h4>
@@ -2131,7 +2144,7 @@ the same MSMC2 row for a species with g = 3 years:
     var X = wfLayout(pop, G), spec = pop.spec;
     function px(g, i){ return x0 + X[g][i] * (x1 - x0); }
     function py(g){ return y0 + (G - g) * pitch; }
-    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of gene copies, one row per generation, with the link from each copy to its parent' });
+    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of copies, one row per generation, with the link from each copy to its parent copy' });
     svg.style.minWidth = '300px';
     if (o.shade){
       var a = Math.min(o.shade[1], G + 1), b = Math.max(o.shade[0], 0);
@@ -2271,7 +2284,7 @@ the same MSMC2 row for a species with g = 3 years:
 
     function fig1(){
       var host = el('s01-cz-f1'), pop = toy.pop, fd = toy.fd, g, i;
-      var b = wfBase(host, pop, { W: width(host), G: TG, x0: 66, pitch: 30, aria: 'Ten gene copies per row and eight generations. Each copy links to one parent in the row above. Most lines end without descendants in the bottom row.',
+      var b = wfBase(host, pop, { W: width(host), G: TG, x0: 66, pitch: 30, aria: 'Ten copies per row and eight generations. Each copy links to its parent copy in the row above. Most copies leave no descendants in the bottom row.',
         label: function(g){ return g === 0 ? 'today' : g === TG ? 'oldest' : ''; } });
       var alive = []; alive[0] = new Uint8Array(10).fill(1);
       for (g = 0; g < TG; g++){ alive[g + 1] = new Uint8Array(10); for (i = 0; i < 10; i++) if (alive[g][i]) alive[g + 1][pop.par[g][i]] = 1; }
@@ -2285,7 +2298,7 @@ the same MSMC2 row for a species with g = 3 years:
         b.over.appendChild(mk('path', { d: dots, fill: 'none', stroke: col, 'stroke-width': 9, 'stroke-linecap': 'round' }));
       });
       var names = ['one', 'two', 'three'];
-      say('s01-cz-f1n', 'Of the 10 copies in the oldest row, only ' + names[toy.left.length - 1] + ' still have descendants today (the coloured families). The other ' + (10 - toy.left.length) + ' lines ended, although no copy was better than any other.');
+      say('s01-cz-f1n', 'Of the 10 copies in the oldest row, only ' + names[toy.left.length - 1] + ' still have descendants today (the coloured families). The other ' + (10 - toy.left.length) + ' copies left no descendants, although no copy was better than any other.');
     }
     function fig2(){
       var host = el('s01-cz-f2');
@@ -2295,11 +2308,11 @@ the same MSMC2 row for a species with g = 3 years:
       say('s01-cz-f2n', 'The same 8 rows as in step 1. Three copies picked today are followed upward. Two of them meet ' + toy.tr.meets[0].g + ' generations back (orange ring), and the third joins them ' + toy.tr.T + ' generations back (red ring).');
     }
     function fig3a(){
-      var host = el('s01-cz-f3a'), W = width(host), svg = mk('svg', { viewBox: '0 0 ' + W + ' 176', width: '100%', role: 'img', 'aria-label': 'Five animals with two gene copies each. Copy A has picked one parent copy. Copy B can pick any of the ten; only one choice is the same.' });
+      var host = el('s01-cz-f3a'), W = width(host), svg = mk('svg', { viewBox: '0 0 ' + W + ' 176', width: '100%', role: 'img', 'aria-label': 'Five animals with two copies each. Copy A has picked one parent copy. Copy B can pick any of the ten; only one choice is the same.' });
       svg.style.minWidth = '300px';
       var cw = (W - 24) / 5, yP = 42, yC = 138, hit = 3, i;
       function cx(k){ return 12 + cw * Math.floor(k / 2) + cw / 2 + (k % 2 ? 1 : -1) * Math.min(14, cw * 0.2); }
-      svg.appendChild(mk('text', { x: 12, y: 14, 'class': 'lab' }, 'Parents: 5 animals, 10 gene copies'));
+      svg.appendChild(mk('text', { x: 12, y: 14, 'class': 'lab' }, 'Parents: 5 animals, 10 copies'));
       for (i = 0; i < 5; i++) svg.appendChild(mk('rect', { x: 12 + cw * i + cw / 2 - Math.min(26, cw * 0.4), y: yP - 14, width: 2 * Math.min(26, cw * 0.4), height: 28, rx: 13, fill: 'none', stroke: css('--muted') }));
       var xa = W * 0.3, xb = W * 0.7;
       for (i = 0; i < 10; i++) if (i !== hit) svg.appendChild(mk('line', { x1: xb, y1: yC, x2: cx(i), y2: yP + 8, stroke: css('--err'), 'stroke-width': 1 }));
@@ -2321,7 +2334,7 @@ the same MSMC2 row for a species with g = 3 years:
     });
     function fig3b(){
       var host = el('s01-cz-f3b'), W = width(host), stack = W < 560, pw = stack ? W - 70 : (W - 70 - 40) / 2, ph = 140;
-      var H = stack ? 2 * (ph + 74) : ph + 74, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Histograms of the waiting times of 100 pairs in two toy populations. With 10 copies most pairs meet within 10 generations; with 40 copies the waits spread much further.' });
+      var H = stack ? 2 * (ph + 74) : ph + 74, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Histograms of the waiting times of 100 pairs of copies in two toy populations. With 10 copies most pairs meet within 10 generations; with 40 copies the waits spread much further.' });
       svg.style.minWidth = '300px';
       var BIN = 10, NB = 13;                 // waits 1-10, 11-20, ..., 111-120, and the last bar collects waits over 120
       var hs = count.map(function(c){ var h = new Array(NB).fill(0); c.a.forEach(function(v){ h[Math.min(NB - 1, Math.floor((v - 1) / BIN))]++; }); return h; });
@@ -2346,13 +2359,13 @@ the same MSMC2 row for a species with g = 3 years:
         svg.appendChild(mk('line', { x1: x(c.mean), x2: x(c.mean), y1: yo + 4, y2: yo + ph, stroke: css('--bad'), 'stroke-width': 2 }));
         svg.appendChild(mk('text', { x: x(c.mean) + 5, y: yo + 14, 'class': 'lab', fill: css('--bad') }, 'average ' + c.mean.toFixed(1)));
         svg.appendChild(mk('text', { x: xo + pw / 2, y: yo + ph + 32, 'text-anchor': 'middle' }, 'generations until the two copies met'));
-        if (k === 0 || stack) svg.appendChild(mk('text', { x: 12, y: yo + ph / 2, 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (yo + ph / 2) + ')' }, 'pairs'));
+        if (k === 0 || stack) svg.appendChild(mk('text', { x: 12, y: yo + ph / 2, 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (yo + ph / 2) + ')' }, 'pairs of copies'));
       });
       host.replaceChildren(svg);
       say('s01-cz-f3n', 'Each bar counts pairs whose wait fell in one stretch of 10 generations; the bar heights in a panel add up to 100. The pale last bar collects every wait longer than 120 generations. With 10 copies, ' + hs[0][0] + ' of the 100 pairs met within 10 generations and the average wait (red line) is ' + count[0].mean.toFixed(1) + ' generations, close to the expected 10. With 40 copies only ' + hs[1][0] + ' met that soon, the bars spread far to the right, and the average is ' + count[1].mean.toFixed(1) + ', close to the expected 40 (the longest wait was ' + count[1].a[99] + '). In both panels most pairs waited less than the average: ' + below[0] + ' and ' + below[1] + ' of 100. A hundred pairs is a small count, so the averages are near the expected values but not exact.');
     }
     function fig4(){
-      var host = el('s01-cz-f4'), W = width(host), n = 6, lab = W < 470 ? 118 : 188, x0 = 14, x1 = W - lab - 12, H = 372, yB = 340, yT = 16, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'An average tree of six copies. Meetings come quickly near the present; the last two lines take most of the height.' });
+      var host = el('s01-cz-f4'), W = width(host), n = 6, lab = W < 470 ? 170 : 250, x0 = 14, x1 = W - lab - 12, H = 372, yB = 340, yT = 16, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'An average tree of six copies. Meetings come quickly near the present; the last two ancestor lines take most of the height.' });
       svg.style.minWidth = '300px';
       var waits = [], tot = 0, k;
       for (k = n; k >= 2; k--){ waits.push({ k: k, w: 2 / (k * (k - 1)) }); tot += 2 / (k * (k - 1)); }
@@ -2363,7 +2376,7 @@ the same MSMC2 row for a species with g = 3 years:
         var y1 = yB - (h + q.w) * sc, y0 = yB - h * sc;
         if (i % 2 === 0) svg.appendChild(mk('rect', { x: 0, y: y1, width: W, height: y0 - y1, fill: css('--code-bg') }));
         var pairs = q.k * (q.k - 1) / 2;
-        svg.appendChild(mk('text', { x: W - 6, y: (y0 + y1) / 2 + 4, 'text-anchor': 'end', 'class': 'lab' }, lab > 150 ? q.k + ' lines, ' + pairs + ' pair' + (pairs > 1 ? 's' : '') + ': 2N' + (pairs > 1 ? '/' + pairs : '') : q.k + ' lines: 2N' + (pairs > 1 ? '/' + pairs : '')));
+        svg.appendChild(mk('text', { x: W - 6, y: (y0 + y1) / 2 + 4, 'text-anchor': 'end', 'class': 'lab' }, lab > 200 ? q.k + ' ancestor lines, ' + pairs + ' pair' + (pairs > 1 ? 's' : '') + ': 2N' + (pairs > 1 ? '/' + pairs : '') : q.k + ' ancestor lines: 2N' + (pairs > 1 ? '/' + pairs : '')));
         var a = order[i][0], b = order[i][1], la = lines[a], lb = lines[b], xm = (la.x + lb.x) / 2;
         d += 'M' + la.x + ' ' + la.y + 'V' + y1 + 'M' + lb.x + ' ' + lb.y + 'V' + y1 + 'M' + la.x + ' ' + y1 + 'H' + lb.x;
         lines.splice(a, 2, { x: xm, y: y1 });
@@ -2400,10 +2413,10 @@ the same MSMC2 row for a species with g = 3 years:
     var st = { kind: 'const', N: 10, n: 4, seed: 11, timer: 0, playing: false, cur: 0, res: null };
     var SAY = {
       'const': 'Constant size: every row has the same width. This is the plain model of steps 1 to 4.',
-      'bott': 'Bottleneck: for a stretch of generations the rows are narrow (grey band). Lines that reach the narrow rows have few parents to choose from, so most pairs meet there.',
+      'bott': 'Bottleneck: for a stretch of generations the rows are narrow (grey band). Ancestor lines that reach the narrow rows have few parent copies to choose from, so most pairs meet there.',
       'exp': 'Recent expansion: wide rows near today, narrow rows further back (grey band). Lines rarely meet in the wide recent rows, then meet quickly once they reach the narrow old ones.',
       'decl': 'Recent decline: narrow rows near today (grey band), wide rows further back. Many pairs meet soon; a pair that escapes the narrow rows then waits a long time.',
-      'demes': 'Two demes (a deme is a local group that mates within itself): each row is two blocks of N copies. A copy\'s parent is in the other block with a chance of 5 % per generation; those migrant links are orange. Sampled copies alternate between the blocks. A pair sitting in different blocks cannot meet until one line has crossed.'
+      'demes': 'Two demes (a deme is a local group that mates within itself): each row is two blocks of N copies. A copy\'s parent is in the other block with a chance of 5 % per generation; those migrant links are orange. Sampled copies alternate between the blocks. A pair sitting in different blocks cannot meet until one of their ancestor lines has crossed.'
     };
     var BANDNAME = { bott: 'inside the bottleneck', exp: 'in the narrow old rows', decl: 'in the narrow recent rows' };
     function spec(){ return czSpec(st.kind, st.N); }
@@ -2412,9 +2425,9 @@ the same MSMC2 row for a species with g = 3 years:
       var host = el('s01-cz-grid'), s = st.pop.spec, G = Math.max(st.tr.T + 2, 12);
       var tick = G <= 32 ? 5 : G <= 90 ? 10 : G <= 220 ? 25 : 50;
       st.b = wfBase(host, st.pop, { W: width(host), G: G, x0: 58, maxH: 620,
-        title: s.demes === 2 ? 'deme 1 and deme 2, orange = migrant link' : 'gene copies in each generation',
+        title: s.demes === 2 ? 'deme 1 and deme 2, orange = migrant link' : 'copies in each generation',
         shade: s.band, label: function(g){ return g === 0 ? 'today' : g % tick === 0 ? String(g) : ''; },
-        aria: 'Grid of gene copies, one row per generation, today at the bottom. Faint lines join each copy to its parent. The sampled lines are highlighted going back until they meet.' });
+        aria: 'Grid of copies, one row per generation, today at the bottom. Faint links join each copy to its parent copy. The ancestor lines of the sampled copies are highlighted going back until they meet.' });
       paint();
     }
     function resample(){
@@ -2430,9 +2443,9 @@ the same MSMC2 row for a species with g = 3 years:
       var tr = st.tr, done = st.cur >= tr.T, k = tr.rows[Math.min(st.cur, tr.T)].length;
       wfOver(st.b, tr, st.cur, { endLabel: 'common ancestor' });
       var out = el('s01-cz-read'), s = st.pop.spec, nn = st.sample.length; out.replaceChildren();
-      out.appendChild(cell('Looking back', st.cur + (st.cur === 1 ? ' generation' : ' generations'), 'How many rows the highlighted lines have been followed up from today.'));
-      out.appendChild(cell('Lines still separate', k + ' of ' + nn, 'A line is one sampled copy traced back. Each meeting leaves one line fewer.'));
-      out.appendChild(cell('Generations to the common ancestor', done ? String(tr.T) : 'not reached yet', 'The row where the last two lines meet: the height of this one tree.'));
+      out.appendChild(cell('Looking back', st.cur + (st.cur === 1 ? ' generation' : ' generations'), 'How many rows the highlighted ancestor lines have been followed up from today.'));
+      out.appendChild(cell('Ancestor lines still apart', k + ' of ' + nn, 'One ancestor line per sampled copy, traced back. Each meeting turns two of them into one.'));
+      out.appendChild(cell('Generations to the common ancestor', done ? String(tr.T) : 'not reached yet', 'The row where the last two ancestor lines meet: the height of this one tree.'));
       var ex = '';
       if (s.kind === 'const') ex = (4 * st.N * (1 - 1 / nn)).toFixed(1) + ' for ' + nn + ' copies';
       else if (nn === 2) ex = czExact(s).mean.toFixed(1) + ' for this pair';
@@ -2479,7 +2492,7 @@ the same MSMC2 row for a species with g = 3 years:
       function X(t){ return x0 + t / (nb * bw) * (x1 - x0); }
       function Y(v){ return yB - v / mx * (yB - yT); }
       if (s.band){ var a = Math.max(0, s.band[0] - 1), b = Math.min(nb * bw, s.band[1] - 1); if (b > a) svg.appendChild(mk('rect', { x: X(a), y: yT, width: X(b) - X(a), height: yB - yT, fill: css('--code-bg') })); }
-      svg.appendChild(mk('text', { x: 4, y: 14, 'class': 'lab' }, (s.demes === 2 ? 'Pairs from different demes' : '1,000 pairs') + ': generations to meet'));
+      svg.appendChild(mk('text', { x: 4, y: 14, 'class': 'lab' }, (s.demes === 2 ? 'Pairs from different demes' : '1,000 pairs of copies') + ': generations to meet'));
       var d = '';
       for (i = 0; i < nb; i++){ var xa = X(i * bw) + 0.6, xw = (x1 - x0) / nb - 1.2, y = Y(obs[i]); if (obs[i] > 0) d += 'M' + xa.toFixed(1) + ' ' + yB + 'V' + y.toFixed(1) + 'h' + xw.toFixed(1) + 'V' + yB + 'z'; }
       svg.appendChild(mk('path', { d: d, fill: css('--accent'), opacity: '0.8' }));
@@ -2499,12 +2512,12 @@ the same MSMC2 row for a species with g = 3 years:
       out.appendChild(cell(isC ? 'Expected: 2N' : 'Expected, calculated', ex.mean.toFixed(1), isC ? 'Two times the number of animals, the red line.' : 'Worked out exactly from the chance of meeting in each generation of this setting, the red line. It is not 2N, because the rows are not all 2N wide.'));
       if (s.band) out.appendChild(cell('Pairs that met ' + BANDNAME[s.kind], Math.round(res.inB * 100) + ' % (calculated ' + Math.round(ex.inBand * 100) + ' %)', 'Share of the 1,000 pairs whose meeting row lies in the grey band, against the exact calculation.'));
       if (s.demes === 2){
-        out.appendChild(cell('Pairs from different demes that met with no migration', res.noMig + ' of ' + res.R, 'It must be zero: two lines in different blocks have no shared parent to pick.'));
+        out.appendChild(cell('Pairs from different demes that met with no migration', res.noMig + ' of ' + res.R, 'It must be zero: two ancestor lines in different blocks have no shared parent copy to pick.'));
         var es = czExact(s, true).mean;
         out.appendChild(cell('Pair from the same deme', (res.same).toFixed(1) + ' (calculated ' + es.toFixed(1) + ')', 'Average wait of 1,000 pairs that start in one block.'));
       }
-      out.appendChild(cell('Height of a tree of ' + res.n + ' copies', res.hm.toFixed(1) + ' ± ' + res.hse.toFixed(1) + (isC ? ' (4N(1 − 1/n) = ' + (4 * st.N * (1 - 1 / res.n)).toFixed(1) + ')' : ''), 'Average generations until all sampled lines have met. The formula assumes at most two lines meet in a generation; in a very small toy population several can, which brings the tree height down a little.'));
-      out.appendChild(cell('Time with the last two lines', res.l2.toFixed(1) + (isC ? ' (2N = ' + C2 + ')' : ''), 'Average generations with exactly two lines left. If the last three lines meet in one generation, this time is zero for that tree.'));
+      out.appendChild(cell('Height of a tree of ' + res.n + ' copies', res.hm.toFixed(1) + ' ± ' + res.hse.toFixed(1) + (isC ? ' (4N(1 − 1/n) = ' + (4 * st.N * (1 - 1 / res.n)).toFixed(1) + ')' : ''), 'Average generations until the ancestor lines of all sampled copies have met. The formula assumes at most two ancestor lines meet in a generation; in a very small toy population several can, which brings the tree height down a little.'));
+      out.appendChild(cell('Time with the last two ancestor lines', res.l2.toFixed(1) + (isC ? ' (2N = ' + C2 + ')' : ''), 'Average generations with exactly two ancestor lines left. If the last three ancestor lines meet in one generation, this time is zero for that tree.'));
     }
 
     function kindSet(v){
