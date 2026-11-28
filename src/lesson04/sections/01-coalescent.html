@@ -25,13 +25,14 @@
     <div class="svgbox" id="s01-cz-f3a"></div>
     <figcaption><b>One generation back.</b> Copy A has picked its parent. Copy B picks at random from the same 10 copies, so it picks the same one with a chance of 1 in 10. Nine times in ten the two lines stay apart and try again one generation further back.</figcaption>
   </figure>
+  <p>Now repeat that step until the two lines meet, and count the generations it took: that number is the <dfn>waiting time</dfn> of the pair. One pair tells little, because chance decides when it meets. So the computer did it for 100 pairs in a population of 5 animals (10 copies, chance 1 in 10 each generation) and for 100 pairs in a population of 20 animals (40 copies, chance 1 in 40). Then it sorted the 100 waiting times into groups: how many pairs met within 10 generations, how many within 11 to 20, and so on. Read each panel from left to right: tall bars on the left mean many pairs met quickly.</p>
   <figure>
     <div class="svgbox" id="s01-cz-f3b"></div>
-    <figcaption><b>Counting 100 pairs in two toy populations.</b> <span id="s01-cz-f3n"></span></figcaption>
+    <figcaption><b>How long 100 pairs waited, in two toy populations.</b> <span id="s01-cz-f3n"></span></figcaption>
   </figure>
   <p>The counting says what the formula says. If something has a chance of 1 in 10 each time, you wait 10 tries on average; at 1 in 40 you wait 40.</p>
   <div class="formula">meeting chance per generation = 1/(2N)<br>average wait = 2N generations</div>
-  <p>So <b>small populations meet sooner</b>. With few parents to choose from, two lines soon land on the same one. Look too at the spread in the bars: most pairs wait less than the average, and a few wait far longer.</p>
+  <p>So <b>small populations meet sooner</b>. With few parents to choose from, two lines soon land on the same one. Look too at the shape. In both panels the first bar is the tallest and the bars thin out to the right (with some ups and downs, because 100 pairs is a small count): most pairs wait less than the average, and a few wait far longer. So a single pair can be far from 2N, and only many pairs together give the average.</p>
 
   <h4>Step 4. More than two copies: short tips, long deep branches</h4>
   <figure>

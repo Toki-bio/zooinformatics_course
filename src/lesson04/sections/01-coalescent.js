@@ -575,25 +575,36 @@
       return { N: N, a: a, first: first, mean: sum / 100 };
     });
     function fig3b(){
-      var host = el('s01-cz-f3b'), W = width(host), stack = W < 560, pw = stack ? W - 56 : (W - 56 - 34) / 2, ph = 130;
-      var H = stack ? 2 * (ph + 62) : ph + 62, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'One hundred pairs in each of two toy populations, sorted by the generations each pair waited. The larger population waits longer.' });
+      var host = el('s01-cz-f3b'), W = width(host), stack = W < 560, pw = stack ? W - 70 : (W - 70 - 40) / 2, ph = 140;
+      var H = stack ? 2 * (ph + 74) : ph + 74, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Histograms of the waiting times of 100 pairs in two toy populations. With 10 copies most pairs meet within 10 generations; with 40 copies the waits spread much further.' });
       svg.style.minWidth = '300px';
-      var top = 120;                         // a rare very long wait is clipped and labelled
+      var BIN = 10, NB = 13;                 // waits 1-10, 11-20, ..., 111-120, and the last bar collects waits over 120
+      var hs = count.map(function(c){ var h = new Array(NB).fill(0); c.a.forEach(function(v){ h[Math.min(NB - 1, Math.floor((v - 1) / BIN))]++; }); return h; });
+      var top = 10 * Math.ceil((Math.max.apply(null, hs.map(function(h){ return Math.max.apply(null, h); })) + 8) / 10);   // headroom for the count over the tallest bar
+      var below = count.map(function(c){ return c.a.filter(function(v){ return v < c.mean; }).length; });
       count.forEach(function(c, k){
-        var xo = stack ? 44 : 44 + k * (pw + 34), yo = stack ? k * (ph + 62) + 24 : 24, bw = pw / 100, d = '';
-        function y(v){ return yo + ph - Math.min(v, top) / top * ph; }
-        svg.appendChild(mk('text', { x: xo, y: yo - 10, 'class': 'lab' }, 'N = ' + c.N + ' animals, ' + 2 * c.N + ' copies'));
+        var xo = stack ? 52 : 52 + k * (pw + 40), yo = stack ? k * (ph + 74) + 24 : 24, bw = pw / NB, h = hs[k];
+        function y(v){ return yo + ph - v / top * ph; }
+        function x(g){ return xo + Math.min(g, NB * BIN) / BIN * bw; }
+        svg.appendChild(mk('text', { x: xo, y: yo - 10, 'class': 'lab' }, c.N + ' animals = ' + 2 * c.N + ' copies'));
+        [0, top / 2, top].forEach(function(v){
+          svg.appendChild(mk('line', { x1: xo, x2: xo + pw, y1: y(v), y2: y(v), stroke: css('--line'), 'stroke-width': 1 }));
+          svg.appendChild(mk('text', { x: xo - 6, y: y(v) + 4, 'text-anchor': 'end' }, String(v)));
+        });
+        h.forEach(function(n, i){
+          if (n) svg.appendChild(mk('rect', { x: (xo + i * bw + 1).toFixed(1), y: y(n).toFixed(1), width: (bw - 2).toFixed(1), height: (yo + ph - y(n)).toFixed(1), fill: css('--accent'), opacity: i === NB - 1 ? '0.5' : '0.85' }));
+          if (n) svg.appendChild(mk('text', { x: xo + (i + 0.5) * bw, y: y(n) - 4, 'text-anchor': 'middle' }, String(n)));
+        });
         svg.appendChild(mk('line', { x1: xo, x2: xo + pw, y1: yo + ph, y2: yo + ph, 'class': 'ax' }));
-        [0, Math.round(top / 2), top].forEach(function(v){ svg.appendChild(mk('text', { x: xo - 6, y: y(v) + 4, 'text-anchor': 'end' }, String(v))); });
-        c.a.forEach(function(v, i){ d += 'M' + (xo + i * bw).toFixed(1) + ' ' + (yo + ph).toFixed(1) + 'V' + y(v).toFixed(1); });
-        svg.appendChild(mk('path', { d: d, stroke: css('--accent'), 'stroke-width': Math.max(1, bw * 0.75), fill: 'none', opacity: '0.8' }));
-        svg.appendChild(mk('line', { x1: xo, x2: xo + pw, y1: y(c.mean), y2: y(c.mean), stroke: css('--bad'), 'stroke-width': 1.6 }));
-        svg.appendChild(mk('text', { x: xo + 4, y: y(c.mean) - 5, 'class': 'lab' }, 'average ' + c.mean.toFixed(1)));
-        svg.appendChild(mk('text', { x: xo + pw / 2, y: yo + ph + 16, 'text-anchor': 'middle' }, '100 pairs, shortest wait to longest'));
-        if (c.a[99] > top) svg.appendChild(mk('text', { x: xo + 4, y: yo + 10 }, 'longest wait ' + c.a[99] + ' (bar cut)'));
+        [0, 40, 80].forEach(function(g){ svg.appendChild(mk('text', { x: x(g), y: yo + ph + 15, 'text-anchor': 'middle' }, String(g))); });
+        svg.appendChild(mk('text', { x: xo + (NB - 0.5) * bw, y: yo + ph + 15, 'text-anchor': 'middle' }, '>120'));
+        svg.appendChild(mk('line', { x1: x(c.mean), x2: x(c.mean), y1: yo + 4, y2: yo + ph, stroke: css('--bad'), 'stroke-width': 2 }));
+        svg.appendChild(mk('text', { x: x(c.mean) + 5, y: yo + 14, 'class': 'lab', fill: css('--bad') }, 'average ' + c.mean.toFixed(1)));
+        svg.appendChild(mk('text', { x: xo + pw / 2, y: yo + ph + 32, 'text-anchor': 'middle' }, 'generations until the two copies met'));
+        if (k === 0 || stack) svg.appendChild(mk('text', { x: 12, y: yo + ph / 2, 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (yo + ph / 2) + ')' }, 'pairs'));
       });
       host.replaceChildren(svg);
-      say('s01-cz-f3n', 'Each thin bar is one pair of copies, its height the generations that pair waited (axis: generations). With 10 copies, ' + count[0].first + ' of 100 pairs met in the very first generation, close to the 1 in 10 expected, and the 100 waits average ' + count[0].mean.toFixed(1) + ' generations. With 40 copies, ' + count[1].first + ' of 100 met at once and the average is ' + count[1].mean.toFixed(1) + '. The averages sit near 10 and 40; a hundred pairs is a small count, so they are not exact.');
+      say('s01-cz-f3n', 'Each bar counts pairs whose wait fell in one stretch of 10 generations; the bar heights in a panel add up to 100. The pale last bar collects every wait longer than 120 generations. With 10 copies, ' + hs[0][0] + ' of the 100 pairs met within 10 generations and the average wait (red line) is ' + count[0].mean.toFixed(1) + ' generations, close to the expected 10. With 40 copies only ' + hs[1][0] + ' met that soon, the bars spread far to the right, and the average is ' + count[1].mean.toFixed(1) + ', close to the expected 40 (the longest wait was ' + count[1].a[99] + '). In both panels most pairs waited less than the average: ' + below[0] + ' and ' + below[1] + ' of 100. A hundred pairs is a small count, so the averages are near the expected values but not exact.');
     }
     function fig4(){
       var host = el('s01-cz-f4'), W = width(host), n = 6, lab = W < 470 ? 118 : 188, x0 = 14, x1 = W - lab - 12, H = 372, yB = 340, yT = 16, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'An average tree of six copies. Meetings come quickly near the present; the last two lines take most of the height.' });
