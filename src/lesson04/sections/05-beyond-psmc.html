@@ -5,17 +5,17 @@
   <h3>New words for this section</h3>
   <dl class="defs">
     <dt>Haplotype</dt><dd>One of the two copies of a chromosome in a diploid animal. One genome = two haplotypes; four animals = eight.</dd>
-    <dt>Phasing</dt><dd>Knowing which allele of every heterozygous site sits on which copy, along the whole chromosome. A normal VCF genotype <code>0/1</code> is <dfn>unphased</dfn>; <code>0|1</code> is phased. Phase comes from trios (parents sequenced), from long reads spanning several heterozygous sites, or statistically from a reference panel. A <dfn>switch error</dfn> is a place where the phase jumps from one copy to the other by mistake.</dd>
-    <dt>Coalescence rate</dt><dd>How fast two lineages, traced back in time, meet in a common ancestor. In one panmictic population the rate is 1/(2<i>N</i><sub>e</sub>) per generation, so the inverse of the rate reads as a population size. <dfn>Cross-coalescence</dfn> is the same rate for one haplotype from population A and one from population B.</dd>
+    <dt>Phasing</dt><dd>Knowing which allele of every heterozygous site sits on which haplotype, along the whole chromosome. A normal VCF genotype <code>0/1</code> is <dfn>unphased</dfn>; <code>0|1</code> is phased. Phase comes from trios (parents sequenced), from long reads spanning several heterozygous sites, or statistically from a reference panel. A <dfn>switch error</dfn> is a place where the phase jumps from one haplotype to the other by mistake.</dd>
+    <dt>Coalescence rate</dt><dd>How fast two lineages, traced back in time, coalesce in a common ancestor. In one panmictic population the rate is 1/(2<i>N</i><sub>e</sub>) per generation, so the inverse of the rate reads as a population size. <dfn>Cross-coalescence</dfn> is the same rate for one haplotype from population A and one from population B.</dd>
     <dt>Site frequency spectrum (SFS)</dt><dd>A table of how many SNPs are carried by 1, 2, 3, … of the sampled chromosomes. It needs a sample of individuals; it ignores where the SNPs are along the genome. <dfn>Folded</dfn> SFS counts the rarer allele when the ancestral allele is unknown.</dd>
     <dt>Composite likelihood</dt><dd>A likelihood made by multiplying pieces that are not truly independent (for example, the same chromosome analysed with different animals as the focus). It works for point estimates, but its raw value overstates the evidence.</dd>
   </dl>
 
   <details class="simple"><summary>Simple explanation with examples: why more genomes see more recent time</summary><div class="in">
-    <p>The two copies of a chromosome in one animal usually meet in a common ancestor tens of thousands of generations back. Recent events (the last few thousand generations) are rarely "seen" because few pieces of the genome have such a young common ancestor. Take eight copies from four animals instead: among the 28 possible pairs, the <b>first</b> pair to meet does so much more recently. The original MSMC models exactly this first meeting, so its curve reaches closer to the present (Schiffels &amp; Durbin 2014); MSMC2 instead combines the coalescence rates of all the pairs, which also gains recent resolution.</p>
-    <div class="toy">2 copies   (1 animal)    pairs: 1     first meeting: typically old
-8 copies   (4 animals)   pairs: 28    first meeting: much more recent
-50 copies  (25 animals)  SFS classes: 1..25 (folded)  → rare alleles = recent history</div>
+    <p>The two haplotypes of one animal usually coalesce in a common ancestor tens of thousands of generations back. Recent events (the last few thousand generations) are rarely "seen" because few loci (non-recombining regions) of the genome have such a young common ancestor. Take eight haplotypes from four animals instead: among the 28 possible pairs, the <b>first</b> pair to coalesce does so much more recently. The original MSMC models exactly this first coalescence, so its curve reaches closer to the present (Schiffels &amp; Durbin 2014); MSMC2 instead combines the coalescence rates of all the pairs, which also gains recent resolution.</p>
+    <div class="toy">2 haplotypes   (1 animal)    pairs: 1     first coalescence: typically old
+8 haplotypes   (4 animals)   pairs: 28    first coalescence: much more recent
+50 haplotypes  (25 animals)  SFS classes: 1..25 (folded)  → rare alleles = recent history</div>
     <p>The SFS works the same way: a SNP carried by only one of fifty chromosomes is a young mutation, one carried by half of them is old. With one animal the folded spectrum has one class: "heterozygous". That single number is the heterozygosity, and it holds no time information at all.</p>
   </div></details>
 
@@ -44,22 +44,22 @@
 
   <section class="tool explain" aria-labelledby="s05-wf-h">
     <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s05-wf-h">One set of ancestors, four ways of reading it</h3></div>
-    <p class="tool-note">This is the display from <a href="#s01">s01</a>: 30 copies in a population of constant size, today at the bottom, one row per generation going back. PSMC, MSMC, MSMC2 and SMC++ all assume this same process. They differ in <b>which ancestor lines they follow</b>. The picture stays the same when you change the reader, so you can compare them on one set of ancestors.</p>
+    <p class="tool-note">This is the display from <a href="#s01">s01</a>: 30 haplotypes in a population of constant size, today at the bottom, one row per generation going back. PSMC, MSMC, MSMC2 and SMC++ all assume this same process. They differ in <b>which lineages they follow</b>. The picture stays the same when you change the reader, so you can compare them on one set of ancestors.</p>
     <div class="controls" role="group" aria-label="Which method reads the ancestors">
       <div style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)">Reader
         <div class="seg" role="group" aria-label="Reader" id="s05-wf-reader" style="flex-wrap:wrap"><button type="button" data-v="psmc" aria-pressed="true">PSMC</button><button type="button" data-v="msmc" aria-pressed="false">MSMC (2014)</button><button type="button" data-v="msmc2" aria-pressed="false">MSMC2</button><button type="button" data-v="smcpp" aria-pressed="false">SMC++</button></div></div>
-      <div style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)">Copies sampled
-        <div class="seg" role="group" aria-label="Copies sampled" id="s05-wf-n"><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="4" aria-pressed="false">4</button><button type="button" data-v="8" aria-pressed="true">8</button></div></div>
+      <div style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)">Haplotypes sampled
+        <div class="seg" role="group" aria-label="Haplotypes sampled" id="s05-wf-n"><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="4" aria-pressed="false">4</button><button type="button" data-v="8" aria-pressed="true">8</button></div></div>
       <button type="button" class="btn" id="s05-wf-new" style="align-self:center">new population</button>
     </div>
     <div class="svgbox" id="s05-wf"></div>
     <div class="readout" id="s05-wf-out" aria-live="polite"></div>
     <p class="tool-note" id="s05-wf-say"></p>
-    <div class="controls" role="group" aria-label="Repeat the first meeting">
+    <div class="controls" role="group" aria-label="Repeat the first coalescence">
       <button type="button" class="btn" id="s05-wf-rep" style="align-self:center">repeat 10,000 times</button>
     </div>
     <div id="s05-wf-tab"></div>
-    <p class="tool-note"><b>What to notice.</b> (1) With 2 copies, all four readers do the same thing. (2) The wait for the first meeting falls much faster than the copies grow: 2, 4 and 8 copies make 1, 6 and 28 pairs, and the mean wait falls with the number of pairs, n(n − 1)/2, roughly with the square of the sample size. This is why MSMC reaches more recent times than PSMC, and why it says less about the old past: its authors state that its limits are set by the distribution of first coalescence times. (3) Each reader still walks along the chromosome as in <a href="#s03">s03</a>: recombination starts a new piece, each piece gives one meeting time, and the times together give the size curve. The picture shows one stretch.</p>
+    <p class="tool-note"><b>What to notice.</b> (1) With 2 haplotypes, all four readers do the same thing. (2) The wait for the first coalescence falls much faster than the haplotypes grow: 2, 4 and 8 haplotypes make 1, 6 and 28 pairs, and the mean wait falls with the number of pairs, n(n − 1)/2, roughly with the square of the sample size. This is why MSMC reaches more recent times than PSMC, and why it says less about the old past: its authors state that its limits are set by the distribution of first coalescence times. (3) Each reader still walks along the chromosome as in <a href="#s03">s03</a>: recombination starts a new locus, each locus gives one coalescence time, and the times together give the size curve. The picture shows one locus.</p>
   </section>
 
   <h3>MSMC2: many haplotypes, and two populations</h3>
@@ -123,11 +123,11 @@ python cobraa.py -in ctg*.mhs -D 32 -b 100 -its 30 -spread_1 0.05 -spread_2 50 \
 
   <section class="tool explain" aria-labelledby="s05-toy-h">
     <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s05-toy-h">Same PSMC curve, two different worlds</h3></div>
-    <p class="tool-note"><b>World A:</b> <i>n</i> islands of equal, <b>constant</b> size, exchanging migrants (symmetric <span class="tip" title="n-island model: n subpopulations (demes) of the same size; every generation a fraction m of each deme's animals are immigrants from the other demes, chosen at random.">n-island model</span>); both copies of the genome come from an animal on one island. <b>World B:</b> one random-mating population whose size changed over time exactly as the curve says. The curve is the IICR of World A, computed from the two-lineage <span class="tip" title="A Markov chain with two states: both lineages on the same island (they can coalesce, or one can migrate away) and on different islands (one must migrate into the other's island before they can coalesce).">Markov chain</span> (our implementation of the approach in Mazet et al. 2016). PSMC sees only the coalescence times of the two copies, so it returns this curve for both worlds. Time is in units of 2<i>N</i> generations and size in units of <i>N</i>, the diploid size of one island; <i>M</i> = 4<i>Nm</i>.</p>
+    <p class="tool-note"><b>World A:</b> <i>n</i> islands of equal, <b>constant</b> size, exchanging migrants (symmetric <span class="tip" title="n-island model: n subpopulations (demes) of the same size; every generation a fraction m of each deme's animals are immigrants from the other demes, chosen at random.">n-island model</span>); both haplotypes of the genome come from an animal on one island. <b>World B:</b> one random-mating population whose size changed over time exactly as the curve says. The curve is the IICR of World A, computed from the two-lineage <span class="tip" title="A Markov chain with two states: both lineages on the same island (they can coalesce, or one can migrate away) and on different islands (one must migrate into the other's island before they can coalesce).">Markov chain</span> (our implementation of the approach in Mazet et al. 2016). PSMC sees only the coalescence times of the two haplotypes, so it returns this curve for both worlds. Time is in units of 2<i>N</i> generations and size in units of <i>N</i>, the diploid size of one island; <i>M</i> = 4<i>Nm</i>.</p>
     <div class="controls" role="group" aria-label="Structured world">
       <label for="s05-n"><span>Number of islands <i>n</i></span> <output id="s05-n-o">10</output><input type="range" id="s05-n" min="2" max="50" step="1" value="10"></label>
       <label for="s05-m"><span>Migration <i>M</i> = 4<i>Nm</i></span> <output id="s05-m-o">1.0</output><input type="range" id="s05-m" min="-1.3" max="1.3" step="0.05" value="0"></label>
-      <div style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)">The two genome copies come from
+      <div style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)">The two haplotypes come from
         <div class="seg" role="group" aria-label="Sampling" id="s05-samp"><button type="button" data-v="s" aria-pressed="true">one island</button><button type="button" data-v="d" aria-pressed="false">two islands</button></div></div>
       <label for="s05-N"><span>Island size <i>N</i> (for years, g = 1 yr)</span> <output id="s05-N-o">10,000</output><input type="range" id="s05-N" min="3" max="5" step="0.1" value="4"></label>
     </div>

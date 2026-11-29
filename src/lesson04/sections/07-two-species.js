@@ -138,9 +138,9 @@
 
   function drawDens(res, ref, T){
     var H = 200, y0 = 26, h = 128;
-    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Distribution of the time back to the common ancestor of one copy from each species' });
+    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Distribution of the time back to the common ancestor of one haplotype from each species' });
     svg.style.minWidth = '640px';
-    svg.appendChild(mk('text', { x: X0, y: 14, 'class': 'lab' }, 'When do the two copies (one per species) meet? Share of the genome per time slice'));
+    svg.appendChild(mk('text', { x: X0, y: 14, 'class': 'lab' }, 'When do the two haplotypes (one per species) coalesce? Share of the genome per time slice'));
     gfBand(svg, res.gf, y0, h);
     function series(r){
       var pts = [], mx = 0;
@@ -237,7 +237,7 @@
   }
 
   function legend(){
-    var items = [['--accent', 'meeting times / exact IICR', 3], ['--het', 'IICR averaged in 24 windows (PSMC-like steps)', 3], ['--fg', 'same history without gene flow', 2],
+    var items = [['--accent', 'coalescence times / exact IICR', 3], ['--het', 'IICR averaged in 24 windows (PSMC-like steps)', 3], ['--fg', 'same history without gene flow', 2],
       ['--bad', 'true split', 2], ['--het', 'gene flow period (shaded)', 10]];
     var lg = el('s07-legend'); lg.replaceChildren();
     items.forEach(function(it, k){
@@ -279,10 +279,10 @@
       'Going from the past toward the present, the time at which the exact IICR first rises above 10 times (and 1.5 times) the ancestral size. Without gene flow both equal the split time.'));
     out.appendChild(cell('Stepped curve passes 10× / 1.5× at', (c10 ? fmtY(c10[0]) : 'never') + ' / ' + (c15 ? fmtY(c15[0]) : 'never'),
       'The same reading on the 24-window steps (open circles): it can only report a window edge.'));
-    out.appendChild(cell('Genome meeting after the split', (res.pAfter * 100).toFixed(1) + ' %',
-      'Share of the genome whose two copies found their common ancestor after the split, which is possible only through gene flow.'));
+    out.appendChild(cell('Genome coalescing after the split', (res.pAfter * 100).toFixed(1) + ' %',
+      'Share of the genome whose two haplotypes coalesced after the split, which is possible only through gene flow.'));
     out.appendChild(cell('Divergence d (expected differences per site)', (d * 100).toFixed(2) + ' %',
-      'd = 2 × μ × mean meeting time in generations: both copies collect mutations on their way back to the ancestor.'));
+      'd = 2 × μ × mean coalescence time in generations: both lineages collect mutations on their way back to the ancestor.'));
     out.appendChild(cell('Share of K bins at 100 / 20 / 10 bp', [100, 20, 10].map(function(b){ return Math.round((1 - Math.exp(-d * b)) * 100) + ' %'; }).join(' / '),
       'K bin = a bin with at least one difference; share ≈ 1 − e^(−d·b) if differences fall at random. Near 100 % the psmcfa is all K and PSMC can read nothing.'));
   }

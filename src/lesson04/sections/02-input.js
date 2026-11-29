@@ -259,7 +259,7 @@
       v.push('<b class="s02-bad">' + t.falseN + ' false het site' + (t.falseN > 1 ? 's' : '') + ' kept</b> (' + pct(t.falseN, t.keptHets) + ' of all kept het sites): ' + parts.join('; ') + '. Each one can turn a T bin into a K bin, which PSMC reads as more diversity, so larger population sizes.');
     } else v.push('<b class="s02-good">No false het site kept.</b>');
     if (t.trueBias > 0){
-      v.push('<b class="s02-bad">' + t.trueBias + ' real het site' + (t.trueBias > 1 ? 's' : '') + ' removed while the base still counts as callable</b>: those bins become T instead of K, as if the two copies were identical there. This biases heterozygosity, and the whole curve, downwards (the <span class="tip" title="False negative rate: the share of real heterozygous sites that the calls missed.">false negative rate</span> here is ' + pct(t.trueBias, t.trueAll) + ').');
+      v.push('<b class="s02-bad">' + t.trueBias + ' real het site' + (t.trueBias > 1 ? 's' : '') + ' removed while the base still counts as callable</b>: those bins become T instead of K, as if the two haplotypes were identical there. This biases heterozygosity, and the whole curve, downwards (the <span class="tip" title="False negative rate: the share of real heterozygous sites that the calls missed.">false negative rate</span> here is ' + pct(t.trueBias, t.trueAll) + ').');
     }
     if (!S.x) v.push('The X is in: its ' + (G[2].c.len / 1000) + ' kb of single-copy sequence is counted as if it were a diploid autosome with almost no heterozygosity.');
     if (!S.mt) v.push('The mitochondrion is in: a haploid molecule at ' + (40 * D) + '× depth, whose mixed sites become K bins.');

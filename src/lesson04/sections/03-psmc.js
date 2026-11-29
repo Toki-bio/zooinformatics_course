@@ -366,7 +366,7 @@
     var X = wfLayout(pop, G), spec = pop.spec;
     function px(g, i){ return x0 + X[g][i] * (x1 - x0); }
     function py(g){ return y0 + (G - g) * pitch; }
-    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of copies, one row per generation, with the link from each copy to its parent copy' });
+    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of haplotypes, one row per generation, with the link from each haplotype to its parent haplotype' });
     svg.style.minWidth = '300px';
     if (o.shade){
       var a = Math.min(o.shade[1], G + 1), b = Math.max(o.shade[0], 0);
@@ -610,7 +610,7 @@
     function drawCurve(){
       var host = el('s03-pr-curve'), W = width(host), x0 = 58, x1 = W - 14, h = hist(), c = st.c;
       var yA = 24, hA = 130, yB = 196, hB = 110, H = yB + hB + 42;
-      var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Top: population size through time, true and estimated. Bottom: share of the chromosome whose two copies met in each time interval.' });
+      var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Top: population size through time, true and estimated. Bottom: share of the chromosome whose two haplotypes coalesced in each time interval.' });
       svg.style.minWidth = '300px';
       function X(v){ return x0 + (Math.log10(Math.min(TOPT, Math.max(v, LOWT))) - Math.log10(LOWT)) / (Math.log10(TOPT) - Math.log10(LOWT)) * (x1 - x0); }
       function Y(n){ return yA + hA - (Math.log10(Math.min(1e6, Math.max(n, 300))) - Math.log10(300)) / (6 - Math.log10(300)) * hA; }
@@ -640,7 +640,7 @@
       for (k = 0; k < K; k++) mx = Math.max(mx, sh[k], ex[k], st.read ? st.read.share[k] : 0);
       mx = Math.ceil(mx * 10) / 10;
       function V(v){ return yB + hB - v / mx * hB; }
-      svg.appendChild(mk('text', { x: x0, y: yB - 12, 'class': 'lab' }, 'Share of chromosome met per interval'));
+      svg.appendChild(mk('text', { x: x0, y: yB - 12, 'class': 'lab' }, 'Share of chromosome coalesced per interval'));
       svg.appendChild(mk('line', { x1: x0, x2: x1, y1: yB + hB, y2: yB + hB, 'class': 'ax' }));
       [mx / 2, mx].forEach(function(v){ svg.appendChild(mk('line', { x1: x0, x2: x1, y1: V(v), y2: V(v), 'class': 'grid' })); svg.appendChild(mk('text', { x: x0 - 6, y: V(v) + 4, 'text-anchor': 'end' }, Math.round(v * 100) + ' %')); });
       var selK = psState(t, c.seg[st.sel].T), de = '', dr = '';
@@ -667,11 +667,11 @@
     function drawChrom(){
       var host = el('s03-pr-chrom'), W = width(host), x0 = 58, x1 = W - 14, PW = x1 - x0, c = st.c, zs = zoomStart(), ze = zs + ZLEN;
       var yO = 22, hO = 44, yZ = 112, hZ = 120, yH = yZ + hZ + 10, H = yH + 48;
-      var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', 'aria-label': 'Top: the time of each piece along the whole chromosome. Below: a 100-kb window; each piece can be clicked.' });
+      var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', 'aria-label': 'Top: the time of each locus along the whole chromosome. Below: a 100-kb window; each locus can be clicked.' });
       svg.style.minWidth = '300px';
       function ly(T, y, h){ var l = (Math.log10(Math.min(TOPT, Math.max(T, LOWT))) - Math.log10(LOWT)) / (Math.log10(TOPT) - Math.log10(LOWT)); return y + h - l * h; }
       // whole chromosome: mean log time per pixel column
-      svg.appendChild(mk('text', { x: x0, y: 12, 'class': 'lab' }, 'Whole chromosome, 10 Mb: time of the pieces'));
+      svg.appendChild(mk('text', { x: x0, y: 12, 'class': 'lab' }, 'Whole chromosome, 10 Mb: time of the loci'));
       var cols = Math.floor(PW), acc = new Float64Array(cols), wt = new Float64Array(cols), per = LEN / cols, i;
       c.seg.forEach(function(s){
         var a = Math.floor(s.a / per), b = Math.min(cols - 1, Math.floor((s.a + s.L) / per));
@@ -692,7 +692,7 @@
       svg.appendChild(mk('text', { x: x1, y: yO + hO + 15, 'text-anchor': 'end' }, '10 Mb'));
       // window
       function zx(p){ return x0 + (p - zs) / ZLEN * PW; }
-      svg.appendChild(mk('text', { x: x0, y: yZ - 12, 'class': 'lab' }, 'Window of 100 kb: click a piece'));
+      svg.appendChild(mk('text', { x: x0, y: yZ - 12, 'class': 'lab' }, 'Window of 100 kb: click a locus'));
       [1e3, 1e4, 1e5, 1e6].forEach(function(T){
         svg.appendChild(mk('line', { x1: x0, x2: x1, y1: ly(T, yZ, hZ), y2: ly(T, yZ, hZ), 'class': 'grid' }));
         svg.appendChild(mk('text', { x: x0 - 6, y: ly(T, yZ, hZ) + 4, 'text-anchor': 'end' }, gen(T)));
@@ -723,7 +723,7 @@
         var ha = zx(Math.max(zs, s.a)), hb = zx(Math.min(ze, s.a + s.L));
         var tgt = mk('rect', { x: ha, y: yZ, width: Math.max(2, hb - ha), height: hZ + 28, fill: 'transparent', 'data-i': i });
         tgt.style.cursor = 'pointer';
-        tgt.appendChild(mk('title', {}, 'Piece of ' + n0(s.L) + ' bases, met ' + n0(s.T) + ' generations ago, ' + s.k + ' hets'));
+        tgt.appendChild(mk('title', {}, 'Locus of ' + n0(s.L) + ' bases, coalesced ' + n0(s.T) + ' generations ago, ' + s.k + ' hets'));
         svg.appendChild(tgt);
       }
       svg.addEventListener('click', function(ev){
@@ -766,13 +766,13 @@
         pop.par[g][b] = pb; a = pa; b = pb;
       }
       var tr = wfTrace(pop, [0, 1]);
-      var bse = wfBase(host, pop, { W: W, G: ROWS, x0: 58, pitch: 13, title: 'Coalescent picture of the selected piece',
+      var bse = wfBase(host, pop, { W: W, G: ROWS, x0: 58, pitch: 13, title: 'Coalescent picture of the selected locus',
         label: function(g){ if (g === 0) return 'today'; var v = rowT(g); return g % 6 === 0 ? gen(v) : ''; },
-        aria: 'Rows of copies through time, wider where the population was larger. The two copies of the selected piece meet at the row of its time.' });
-      wfOver(bse, tr, tr.T, { noBand: true, colour: '--accent', endLabel: 'met ' + n0(s.T) + ' generations ago' });
+        aria: 'Rows of haplotypes through time, wider where the population was larger. The two haplotypes of the selected locus coalesce at the row of its time.' });
+      wfOver(bse, tr, tr.T, { noBand: true, colour: '--accent', endLabel: 'coalesced ' + n0(s.T) + ' generations ago' });
       var out = el('s03-pr-sel'); out.replaceChildren();
-      out.appendChild(box('This piece', n0(s.L) + ' bases, ' + s.k + (s.k === 1 ? ' het' : ' hets'), 'Bases between its two breakpoints, and the heterozygous sites on it.'));
-      out.appendChild(box('True meeting time', n0(s.T) + ' generations', 'Known here only because the page simulated it.'));
+      out.appendChild(box('This locus',n0(s.L) + ' bases, ' + s.k + (s.k === 1 ? ' het' : ' hets'), 'Bases between its two breakpoints, and the heterozygous sites on it.'));
+      out.appendChild(box('True coalescence time',n0(s.T) + ' generations', 'Known here only because the page simulated it.'));
       out.appendChild(box('Time from its own hets alone', s.k > 0 ? n0(s.k / (2 * MU * s.L)) + ' generations' : 'cannot say: no hets', 'Hets ÷ (2 μ × length). A rough estimate that ignores the neighbours: with a few hets it can be far off.'));
       var rd = st.c.seg.length < 3 ? 'nothing to read' : '…';
       if (st.read && st.read.meanT){
@@ -780,7 +780,7 @@
         for (var q = q0; q < q1; q += step){ sum += Math.log(st.read.meanT[q]); n++; }
         rd = n0(Math.exp(sum / n)) + ' generations';
       }
-      out.appendChild(box('Time the model read here', rd, 'Average over the bins of this piece of what the hidden Markov model believes, using all the bins of the chromosome. It sees no breakpoints, only hets.'));
+      out.appendChild(box('Time the model read here', rd, 'Average over the bins of this locus of what the hidden Markov model believes, using all the bins of the chromosome. It sees no breakpoints, only hets.'));
     }
 
     function readouts(){
@@ -788,19 +788,19 @@
       c.seg.forEach(function(s){ if (s.k === 0) z++; });
       var left = Math.exp(-psH(h, 50000)), sh = [0, 0, 0, 0], i;
       c.seg.forEach(function(s){ var p = 3; while (B[p] > s.T) p--; sh[p] += s.L / c.len; });
-      out.appendChild(box('Pieces on this chromosome', n0(c.seg.length), 'Number of pieces with their own meeting time: the number of samples of the coalescent in this 10-Mb pair.'));
-      out.appendChild(box('Hets per piece', (c.het.length / c.seg.length).toFixed(2) + (r > 0 ? ' (μ/r = ' + (MU / r).toFixed(2) + ')' : ''), 'Average number of heterozygous sites on a piece. It is about μ/r whatever the age of the piece.'));
-      out.appendChild(box('Pieces with no het at all', Math.round(z / c.seg.length * 100) + ' %', 'These hold no direct evidence of their own time.'));
+      out.appendChild(box('Loci on this chromosome', n0(c.seg.length), 'Number of loci with their own coalescence time: the number of samples of the coalescent in this 10-Mb pair.'));
+      out.appendChild(box('Hets per locus',(c.het.length / c.seg.length).toFixed(2) + (r > 0 ? ' (μ/r = ' + (MU / r).toFixed(2) + ')' : ''), 'Average number of heterozygous sites on a locus. It is about μ/r whatever the age of the locus.'));
+      out.appendChild(box('Loci with no het at all', Math.round(z / c.seg.length * 100) + ' %', 'These hold no direct evidence of their own time.'));
       var names = ['0–2k', '2k–10k', '10k–50k', 'older'];
-      out.appendChild(box('Met in each period', names.map(function(n, k){ return n + ': ' + Math.round(sh[k] * 100) + ' %'; }).join(' · '), 'Share of this chromosome whose two copies met in each period of generations. A small population in a period raises its share and leaves less for older periods.'));
-      out.appendChild(box('Still apart 50,000 generations back', (left * 100).toFixed(left < 0.1 ? 1 : 0) + ' %', 'Expected share of the genome that has not met by then. Only this share carries any information on older times.'));
+      out.appendChild(box('Coalesced in each period',names.map(function(n, k){ return n + ': ' + Math.round(sh[k] * 100) + ' %'; }).join(' · '), 'Share of this chromosome whose two haplotypes coalesced in each period of generations. A small population in a period raises its share and leaves less for older periods.'));
+      out.appendChild(box('Not yet coalesced 50,000 generations back',(left * 100).toFixed(left < 0.1 ? 1 : 0) + ' %', 'Expected share of the genome that has not coalesced by then. Only this share carries any information on older times.'));
     }
 
     // Reading is the slow part, so it runs one round at a time and can be overtaken by a newer job.
     function startRead(){
       var job = ++st.job, c = st.c, r = rec(), status = el('s03-pr-status');
       st.read = null;
-      if (c.seg.length < 3){ status.textContent = 'With ' + (c.seg.length === 1 ? 'one piece there is one date' : 'so few pieces there are too few dates') + ': a single sample of the history, so there is nothing to read a curve from.'; return; }
+      if (c.seg.length < 3){ status.textContent = 'With ' + (c.seg.length === 1 ? 'one locus there is one date' : 'so few loci there are too few dates') + ': a single sample of the history, so there is nothing to read a curve from.'; return; }
       var bins = psBins(c, BIN), nh = 0, i, k;
       for (i = 0; i < bins.length; i++) nh += bins[i];
       var th = -Math.log(1 - Math.min(nh / bins.length, 0.99)) / BIN, Ns = Math.max(100, th / (4 * MU)), Nk = [];

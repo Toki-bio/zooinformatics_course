@@ -137,7 +137,7 @@
     svg.appendChild(mk('path', { d: d, fill: 'none', stroke: css('--accent'), 'stroke-width': 2.5 }));
     // bottom panel: histogram
     var yB = 196, hB = 120;
-    svg.appendChild(mk('text', { x: X0, y: yB - 18, 'class': 'lab' }, 'Share of the chromosome whose two copies meet at each time (TMRCA)'));
+    svg.appendChild(mk('text', { x: X0, y: yB - 18, 'class': 'lab' }, 'Share of the chromosome whose two haplotypes coalesce at each time (TMRCA)'));
     var obs = new Float64Array(NB), exp = new Float64Array(NB);
     for (var s = 0; s < nSeg; s++){
       var b = Math.floor((Math.log10(segT[s]) - TX0) * BPD);
@@ -217,7 +217,7 @@
     // connector
     var yz = 186, hz = 110;
     svg.appendChild(mk('path', { d: 'M' + zx0.toFixed(1) + ' ' + (ya + 20) + 'L' + X0 + ' ' + (yz - 22) + 'M' + zx1.toFixed(1) + ' ' + (ya + 20) + 'L' + (X0 + PW) + ' ' + (yz - 22), stroke: css('--bad'), 'stroke-width': 1, 'stroke-dasharray': '3 3', fill: 'none' }));
-    svg.appendChild(mk('text', { x: X0, y: yz - 8, 'class': 'lab' }, 'Zoom, ' + (zs / 1e6).toFixed(1) + '–' + (ze / 1e6).toFixed(1) + ' Mb: TMRCA of each piece (line) and heterozygous sites (ticks)'));
+    svg.appendChild(mk('text', { x: X0, y: yz - 8, 'class': 'lab' }, 'Zoom, ' + (zs / 1e6).toFixed(1) + '–' + (ze / 1e6).toFixed(1) + ' Mb: TMRCA of each locus (line) and heterozygous sites (ticks)'));
     // log T axis for zoom
     var L0 = 2, L1 = 7;
     function zy(T){ var l = Math.log10(Math.max(T, 100)); return yz + hz - (Math.min(l, L1) - L0) / (L1 - L0) * hz; }
@@ -249,7 +249,7 @@
       svg.appendChild(mk('line', { x1: xk, x2: xk, y1: yb, y2: yb + 4, 'class': 'ax' }));
       svg.appendChild(mk('text', { x: xk, y: yb + 17, 'text-anchor': k === 0 ? 'start' : (k === 4 ? 'end' : 'middle') }, ((zs + k * ZLEN / 4) / 1e6).toFixed(2) + (k === 4 ? ' Mb' : '')));
     }
-    svg.appendChild(mk('text', { x: X0 + PW, y: yb + 34, 'text-anchor': 'end' }, nIn + ' pieces and ' + nz + ' heterozygous sites in this 200-kb stretch'));
+    svg.appendChild(mk('text', { x: X0 + PW, y: yb + 34, 'text-anchor': 'end' }, nIn + (nIn === 1 ? ' locus and ' : ' loci and ') + nz + ' heterozygous sites in this 200-kb stretch'));
     el('s01-chrom').replaceChildren(svg);
   }
 
@@ -262,7 +262,7 @@
   }
 
   function legend(){
-    var items = [['--accent', 'Nₑ you set / TMRCA of each piece'], ['--het', 'share of chromosome (this animal) / heterozygous site'],
+    var items = [['--accent', 'Nₑ you set / TMRCA of each locus'], ['--het', 'share of chromosome (this animal) / heterozygous site'],
       ['--fg', 'expected share (many animals)'], ['--muted', 'heterozygous sites per kb, 50-kb windows'], ['--bad', 'zoomed stretch']];
     var lg = el('s01-legend'); lg.replaceChildren();
     items.forEach(function(it){ var s = document.createElement('span'); var i = document.createElement('i');
@@ -287,16 +287,16 @@
     out.appendChild(cell('Heterozygosity of this animal', (nHet / LEN * 1000).toFixed(2) + ' per kb',
       'Heterozygous sites divided by the chromosome length. Expected value: 2 × μ × (average TMRCA); with constant size 4 Nₑ μ.'));
     out.appendChild(cell('Average TMRCA along the chromosome', fmtN(sumT) + ' generations',
-      'Mean time back to the common ancestor of the two copies, weighted by the length of each piece. For a constant population it is 2 Nₑ.'));
-    out.appendChild(cell('Pieces with their own ancestor', fmtN(nSeg) + ', mean ' + fmtBp(segMean),
-      'Number of stretches between recombination breakpoints in the history of the two copies. Old ancestors make short pieces (mean length 1/(2 r T)).'));
+      'Mean time back to the common ancestor of the two haplotypes, weighted by the length of each locus. For a constant population it is 2 Nₑ.'));
+    out.appendChild(cell('Loci with their own ancestor', fmtN(nSeg) + ', mean ' + fmtBp(segMean),
+      'Number of loci between recombination breakpoints in the history of the two haplotypes. Old ancestors make short loci (mean length 1/(2 r T)).'));
     var names = ['0–2k', '2k–20k', '20k–200k', 'before 200k'];
     var txt = names.map(function(n, i){ return n + ': ' + Math.round(sh[i] * 100) + ' %'; }).join(' · ');
     out.appendChild(cell('Coalesced in each period (this animal)', txt,
-      'Share of the chromosome whose two copies found their common ancestor in each period of your history (generations ago). The dashed curve in the histogram is the expectation; this is one animal.'));
+      'Share of the chromosome whose two haplotypes found their common ancestor in each period of your history (generations ago). The dashed curve in the histogram is the expectation; this is one animal.'));
     var surv = Math.exp(-H(20000, N));
     out.appendChild(cell('Still separate at 20,000 generations (expected)', Math.round(surv * 100) + ' %',
-      'Share of the genome whose two copies have not yet met 20,000 generations back, exp(− sum of generations / 2 Nₑ). Only these pieces carry any information about older times.'));
+      'Share of the genome whose two haplotypes have not yet coalesced 20,000 generations back, exp(− sum of generations / 2 Nₑ). Only these loci carry any information about older times.'));
   }
 
   var raf = 0;
@@ -386,7 +386,7 @@
     var X = wfLayout(pop, G), spec = pop.spec;
     function px(g, i){ return x0 + X[g][i] * (x1 - x0); }
     function py(g){ return y0 + (G - g) * pitch; }
-    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of copies, one row per generation, with the link from each copy to its parent copy' });
+    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of haplotypes, one row per generation, with the link from each haplotype to its parent haplotype' });
     svg.style.minWidth = '300px';
     if (o.shade){
       var a = Math.min(o.shade[1], G + 1), b = Math.max(o.shade[0], 0);
@@ -526,7 +526,7 @@
 
     function fig1(){
       var host = el('s01-cz-f1'), pop = toy.pop, fd = toy.fd, g, i;
-      var b = wfBase(host, pop, { W: width(host), G: TG, x0: 66, pitch: 30, aria: 'Ten copies per row and eight generations. Each copy links to its parent copy in the row above. Most copies leave no descendants in the bottom row.',
+      var b = wfBase(host, pop, { W: width(host), G: TG, x0: 66, pitch: 30, aria: 'Ten haplotypes per row and eight generations. Each haplotype links to its parent haplotype in the row above. Most haplotypes leave no descendants in the bottom row.',
         label: function(g){ return g === 0 ? 'today' : g === TG ? 'oldest' : ''; } });
       var alive = []; alive[0] = new Uint8Array(10).fill(1);
       for (g = 0; g < TG; g++){ alive[g + 1] = new Uint8Array(10); for (i = 0; i < 10; i++) if (alive[g][i]) alive[g + 1][pop.par[g][i]] = 1; }
@@ -540,21 +540,21 @@
         b.over.appendChild(mk('path', { d: dots, fill: 'none', stroke: col, 'stroke-width': 9, 'stroke-linecap': 'round' }));
       });
       var names = ['one', 'two', 'three'];
-      say('s01-cz-f1n', 'Of the 10 copies in the oldest row, only ' + names[toy.left.length - 1] + ' still have descendants today (the coloured families). The other ' + (10 - toy.left.length) + ' copies left no descendants, although no copy was better than any other.');
+      say('s01-cz-f1n', 'Of the 10 haplotypes in the oldest row, only ' + names[toy.left.length - 1] + ' still have descendants today (the coloured families). The other ' + (10 - toy.left.length) + ' haplotypes left no descendants, although no haplotype was better than any other.');
     }
     function fig2(){
       var host = el('s01-cz-f2');
-      var b = wfBase(host, toy.pop, { W: width(host), G: TG, x0: 66, pitch: 30, aria: 'The same population. Three copies in the bottom row are followed upward and join into one ancestor.',
+      var b = wfBase(host, toy.pop, { W: width(host), G: TG, x0: 66, pitch: 30, aria: 'The same population. Three haplotypes in the bottom row are followed upward and join into one ancestor.',
         label: function(g){ return g === 0 ? 'today' : g === TG ? 'oldest' : ''; } });
       wfOver(b, toy.tr, toy.tr.T, { noBand: true, endLabel: 'common ancestor' });
-      say('s01-cz-f2n', 'The same 8 rows as in step 1. Three copies picked today are followed upward. Two of them meet ' + toy.tr.meets[0].g + ' generations back (orange ring), and the third joins them ' + toy.tr.T + ' generations back (red ring).');
+      say('s01-cz-f2n', 'The same 8 rows as in step 1. Three haplotypes picked today are followed upward. Two of them coalesce ' + toy.tr.meets[0].g + ' generations back (orange ring), and the third joins them ' + toy.tr.T + ' generations back (red ring).');
     }
     function fig3a(){
-      var host = el('s01-cz-f3a'), W = width(host), svg = mk('svg', { viewBox: '0 0 ' + W + ' 176', width: '100%', role: 'img', 'aria-label': 'Five animals with two copies each. Copy A has picked one parent copy. Copy B can pick any of the ten; only one choice is the same.' });
+      var host = el('s01-cz-f3a'), W = width(host), svg = mk('svg', { viewBox: '0 0 ' + W + ' 176', width: '100%', role: 'img', 'aria-label': 'Five animals with two haplotypes each. Haplotype A has picked one parent haplotype. Haplotype B can pick any of the ten; only one choice is the same.' });
       svg.style.minWidth = '300px';
       var cw = (W - 24) / 5, yP = 42, yC = 138, hit = 3, i;
       function cx(k){ return 12 + cw * Math.floor(k / 2) + cw / 2 + (k % 2 ? 1 : -1) * Math.min(14, cw * 0.2); }
-      svg.appendChild(mk('text', { x: 12, y: 14, 'class': 'lab' }, 'Parents: 5 animals, 10 copies'));
+      svg.appendChild(mk('text', { x: 12, y: 14, 'class': 'lab' }, 'Parents: 5 animals, 10 haplotypes'));
       for (i = 0; i < 5; i++) svg.appendChild(mk('rect', { x: 12 + cw * i + cw / 2 - Math.min(26, cw * 0.4), y: yP - 14, width: 2 * Math.min(26, cw * 0.4), height: 28, rx: 13, fill: 'none', stroke: css('--muted') }));
       var xa = W * 0.3, xb = W * 0.7;
       for (i = 0; i < 10; i++) if (i !== hit) svg.appendChild(mk('line', { x1: xb, y1: yC, x2: cx(i), y2: yP + 8, stroke: css('--err'), 'stroke-width': 1 }));
@@ -563,8 +563,8 @@
       for (i = 0; i < 10; i++) svg.appendChild(mk('circle', { cx: cx(i), cy: yP, r: 6, fill: css(i === hit ? '--bad' : '--err') }));
       svg.appendChild(mk('circle', { cx: xa, cy: yC, r: 7, fill: css('--accent') }));
       svg.appendChild(mk('circle', { cx: xb, cy: yC, r: 7, fill: css('--accent') }));
-      svg.appendChild(mk('text', { x: xa, y: yC + 24, 'text-anchor': 'middle', 'class': 'lab' }, 'copy A has picked'));
-      svg.appendChild(mk('text', { x: xb, y: yC + 24, 'text-anchor': 'middle', 'class': 'lab' }, 'copy B: 1 hit in 10'));
+      svg.appendChild(mk('text', { x: xa, y: yC + 24, 'text-anchor': 'middle', 'class': 'lab' }, 'A has picked'));
+      svg.appendChild(mk('text', { x: xb, y: yC + 24, 'text-anchor': 'middle', 'class': 'lab' }, 'B: 1 hit in 10'));
       host.replaceChildren(svg);
     }
     // Step 3: 100 pairs counted in two toy populations.
@@ -576,7 +576,7 @@
     });
     function fig3b(){
       var host = el('s01-cz-f3b'), W = width(host), stack = W < 560, pw = stack ? W - 70 : (W - 70 - 40) / 2, ph = 140;
-      var H = stack ? 2 * (ph + 74) : ph + 74, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Histograms of the waiting times of 100 pairs of copies in two toy populations. With 10 copies most pairs meet within 10 generations; with 40 copies the waits spread much further.' });
+      var H = stack ? 2 * (ph + 74) : ph + 74, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Histograms of the waiting times of 100 pairs of haplotypes in two toy populations. With 10 haplotypes most pairs coalesce within 10 generations; with 40 haplotypes the waits spread much further.' });
       svg.style.minWidth = '300px';
       var BIN = 10, NB = 13;                 // waits 1-10, 11-20, ..., 111-120, and the last bar collects waits over 120
       var hs = count.map(function(c){ var h = new Array(NB).fill(0); c.a.forEach(function(v){ h[Math.min(NB - 1, Math.floor((v - 1) / BIN))]++; }); return h; });
@@ -586,7 +586,7 @@
         var xo = stack ? 52 : 52 + k * (pw + 40), yo = stack ? k * (ph + 74) + 24 : 24, bw = pw / NB, h = hs[k];
         function y(v){ return yo + ph - v / top * ph; }
         function x(g){ return xo + Math.min(g, NB * BIN) / BIN * bw; }
-        svg.appendChild(mk('text', { x: xo, y: yo - 10, 'class': 'lab' }, c.N + ' animals = ' + 2 * c.N + ' copies'));
+        svg.appendChild(mk('text', { x: xo, y: yo - 10, 'class': 'lab' }, c.N + ' animals = ' + 2 * c.N + ' haplotypes'));
         [0, top / 2, top].forEach(function(v){
           svg.appendChild(mk('line', { x1: xo, x2: xo + pw, y1: y(v), y2: y(v), stroke: css('--line'), 'stroke-width': 1 }));
           svg.appendChild(mk('text', { x: xo - 6, y: y(v) + 4, 'text-anchor': 'end' }, String(v)));
@@ -600,14 +600,14 @@
         svg.appendChild(mk('text', { x: xo + (NB - 0.5) * bw, y: yo + ph + 15, 'text-anchor': 'middle' }, '>120'));
         svg.appendChild(mk('line', { x1: x(c.mean), x2: x(c.mean), y1: yo + 4, y2: yo + ph, stroke: css('--bad'), 'stroke-width': 2 }));
         svg.appendChild(mk('text', { x: x(c.mean) + 5, y: yo + 14, 'class': 'lab', fill: css('--bad') }, 'average ' + c.mean.toFixed(1)));
-        svg.appendChild(mk('text', { x: xo + pw / 2, y: yo + ph + 32, 'text-anchor': 'middle' }, 'generations until the two copies met'));
-        if (k === 0 || stack) svg.appendChild(mk('text', { x: 12, y: yo + ph / 2, 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (yo + ph / 2) + ')' }, 'pairs of copies'));
+        svg.appendChild(mk('text', { x: xo + pw / 2, y: yo + ph + 32, 'text-anchor': 'middle' }, 'generations until the two lineages coalesced'));
+        if (k === 0 || stack) svg.appendChild(mk('text', { x: 12, y: yo + ph / 2, 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (yo + ph / 2) + ')' }, 'pairs of haplotypes'));
       });
       host.replaceChildren(svg);
-      say('s01-cz-f3n', 'Each bar counts pairs whose wait fell in one stretch of 10 generations; the bar heights in a panel add up to 100. The pale last bar collects every wait longer than 120 generations. With 10 copies, ' + hs[0][0] + ' of the 100 pairs met within 10 generations and the average wait (red line) is ' + count[0].mean.toFixed(1) + ' generations, close to the expected 10. With 40 copies only ' + hs[1][0] + ' met that soon, the bars spread far to the right, and the average is ' + count[1].mean.toFixed(1) + ', close to the expected 40 (the longest wait was ' + count[1].a[99] + '). In both panels most pairs waited less than the average: ' + below[0] + ' and ' + below[1] + ' of 100. A hundred pairs is a small count, so the averages are near the expected values but not exact.');
+      say('s01-cz-f3n', 'Each bar counts pairs whose wait fell in one stretch of 10 generations; the bar heights in a panel add up to 100. The pale last bar collects every wait longer than 120 generations. With 10 haplotypes, ' + hs[0][0] + ' of the 100 pairs coalesced within 10 generations and the average wait (red line) is ' + count[0].mean.toFixed(1) + ' generations, close to the expected 10. With 40 haplotypes only ' + hs[1][0] + ' coalesced that soon, the bars spread far to the right, and the average is ' + count[1].mean.toFixed(1) + ', close to the expected 40 (the longest wait was ' + count[1].a[99] + '). In both panels most pairs waited less than the average: ' + below[0] + ' and ' + below[1] + ' of 100. A hundred pairs is a small count, so the averages are near the expected values but not exact.');
     }
     function fig4(){
-      var host = el('s01-cz-f4'), W = width(host), n = 6, lab = W < 470 ? 170 : 250, x0 = 14, x1 = W - lab - 12, H = 372, yB = 340, yT = 16, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'An average tree of six copies. Meetings come quickly near the present; the last two ancestor lines take most of the height.' });
+      var host = el('s01-cz-f4'), W = width(host), n = 6, lab = W < 470 ? 170 : 250, x0 = 14, x1 = W - lab - 12, H = 372, yB = 340, yT = 16, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'An average tree of six haplotypes. Coalescences come quickly near the present; the last two lineages take most of the height.' });
       svg.style.minWidth = '300px';
       var waits = [], tot = 0, k;
       for (k = n; k >= 2; k--){ waits.push({ k: k, w: 2 / (k * (k - 1)) }); tot += 2 / (k * (k - 1)); }
@@ -618,7 +618,7 @@
         var y1 = yB - (h + q.w) * sc, y0 = yB - h * sc;
         if (i % 2 === 0) svg.appendChild(mk('rect', { x: 0, y: y1, width: W, height: y0 - y1, fill: css('--code-bg') }));
         var pairs = q.k * (q.k - 1) / 2;
-        svg.appendChild(mk('text', { x: W - 6, y: (y0 + y1) / 2 + 4, 'text-anchor': 'end', 'class': 'lab' }, lab > 200 ? q.k + ' ancestor lines, ' + pairs + ' pair' + (pairs > 1 ? 's' : '') + ': 2N' + (pairs > 1 ? '/' + pairs : '') : q.k + ' ancestor lines: 2N' + (pairs > 1 ? '/' + pairs : '')));
+        svg.appendChild(mk('text', { x: W - 6, y: (y0 + y1) / 2 + 4, 'text-anchor': 'end', 'class': 'lab' }, lab > 200 ? q.k + ' lineages, ' + pairs + ' pair' + (pairs > 1 ? 's' : '') + ': 2N' + (pairs > 1 ? '/' + pairs : '') : q.k + ' lineages: 2N' + (pairs > 1 ? '/' + pairs : '')));
         var a = order[i][0], b = order[i][1], la = lines[a], lb = lines[b], xm = (la.x + lb.x) / 2;
         d += 'M' + la.x + ' ' + la.y + 'V' + y1 + 'M' + lb.x + ' ' + lb.y + 'V' + y1 + 'M' + la.x + ' ' + y1 + 'H' + lb.x;
         lines.splice(a, 2, { x: xm, y: y1 });
@@ -626,11 +626,11 @@
       });
       svg.appendChild(mk('path', { d: d, fill: 'none', stroke: css('--accent'), 'stroke-width': 2.4 }));
       tips.forEach(function(x){ svg.appendChild(mk('circle', { cx: x, cy: yB, r: 5, fill: css('--accent') })); });
-      svg.appendChild(mk('text', { x: x0, y: yB + 22 }, 'today: 6 sampled copies'));
+      svg.appendChild(mk('text', { x: x0, y: yB + 22 }, 'today: 6 sampled haplotypes'));
       host.replaceChildren(svg);
     }
     function fig5(){
-      var host = el('s01-cz-f5'), W = width(host), H = 304, yB = 262, yT = 14, sc = (yB - yT) / 5, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'A tree of four copies with mutations marked as crosses on the branches. A and B share a recent ancestor and differ by few mutations; A and C are joined only at the root and differ by many.' });
+      var host = el('s01-cz-f5'), W = width(host), H = 304, yB = 262, yT = 14, sc = (yB - yT) / 5, svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'A tree of four haplotypes with mutations marked as crosses on the branches. A and B share a recent ancestor and differ by few mutations; A and C are joined only at the root and differ by many.' });
       svg.style.minWidth = '300px';
       var x = [0.14, 0.36, 0.62, 0.86].map(function(f){ return f * W; }), tAB = 1.2, tCD = 2.4, tR = 5;
       var xAB = (x[0] + x[1]) / 2, xCD = (x[2] + x[3]) / 2, xR = (xAB + xCD) / 2;
@@ -655,10 +655,10 @@
     var st = { kind: 'const', N: 10, n: 4, seed: 11, timer: 0, playing: false, cur: 0, res: null };
     var SAY = {
       'const': 'Constant size: every row has the same width. This is the plain model of steps 1 to 4.',
-      'bott': 'Bottleneck: for a stretch of generations the rows are narrow (grey band). Ancestor lines that reach the narrow rows have few parent copies to choose from, so most pairs meet there.',
-      'exp': 'Recent expansion: wide rows near today, narrow rows further back (grey band). Lines rarely meet in the wide recent rows, then meet quickly once they reach the narrow old ones.',
-      'decl': 'Recent decline: narrow rows near today (grey band), wide rows further back. Many pairs meet soon; a pair that escapes the narrow rows then waits a long time.',
-      'demes': 'Two demes (a deme is a local group that mates within itself): each row is two blocks of N copies. A copy\'s parent is in the other block with a chance of 5 % per generation; those migrant links are orange. Sampled copies alternate between the blocks. A pair sitting in different blocks cannot meet until one of their ancestor lines has crossed.'
+      'bott': 'Bottleneck: for a stretch of generations the rows are narrow (grey band). Lineages that reach the narrow rows have few parent haplotypes to choose from, so most pairs coalesce there.',
+      'exp': 'Recent expansion: wide rows near today, narrow rows further back (grey band). Lineages rarely coalesce in the wide recent rows, then coalesce quickly once they reach the narrow old ones.',
+      'decl': 'Recent decline: narrow rows near today (grey band), wide rows further back. Many pairs coalesce soon; a pair that escapes the narrow rows then waits a long time.',
+      'demes': 'Two demes (a deme is a local group that mates within itself): each row is two blocks of N haplotypes. A haplotype\'s parent is in the other block with a chance of 5 % per generation; those migrant links are orange. Sampled haplotypes alternate between the blocks. A pair sitting in different blocks cannot coalesce until one of their lineages has crossed.'
     };
     var BANDNAME = { bott: 'inside the bottleneck', exp: 'in the narrow old rows', decl: 'in the narrow recent rows' };
     function spec(){ return czSpec(st.kind, st.N); }
@@ -667,9 +667,9 @@
       var host = el('s01-cz-grid'), s = st.pop.spec, G = Math.max(st.tr.T + 2, 12);
       var tick = G <= 32 ? 5 : G <= 90 ? 10 : G <= 220 ? 25 : 50;
       st.b = wfBase(host, st.pop, { W: width(host), G: G, x0: 58, maxH: 620,
-        title: s.demes === 2 ? 'deme 1 and deme 2, orange = migrant link' : 'copies in each generation',
+        title: s.demes === 2 ? 'deme 1 and deme 2, orange = migrant link' : 'haplotypes in each generation',
         shade: s.band, label: function(g){ return g === 0 ? 'today' : g % tick === 0 ? String(g) : ''; },
-        aria: 'Grid of copies, one row per generation, today at the bottom. Faint links join each copy to its parent copy. The ancestor lines of the sampled copies are highlighted going back until they meet.' });
+        aria: 'Grid of haplotypes, one row per generation, today at the bottom. Faint links join each haplotype to its parent haplotype. The lineages of the sampled haplotypes are highlighted going back until they coalesce.' });
       paint();
     }
     function resample(){
@@ -685,14 +685,14 @@
       var tr = st.tr, done = st.cur >= tr.T, k = tr.rows[Math.min(st.cur, tr.T)].length;
       wfOver(st.b, tr, st.cur, { endLabel: 'common ancestor' });
       var out = el('s01-cz-read'), s = st.pop.spec, nn = st.sample.length; out.replaceChildren();
-      out.appendChild(cell('Looking back', st.cur + (st.cur === 1 ? ' generation' : ' generations'), 'How many rows the highlighted ancestor lines have been followed up from today.'));
-      out.appendChild(cell('Ancestor lines still apart', k + ' of ' + nn, 'One ancestor line per sampled copy, traced back. Each meeting turns two of them into one.'));
-      out.appendChild(cell('Generations to the common ancestor', done ? String(tr.T) : 'not reached yet', 'The row where the last two ancestor lines meet: the height of this one tree.'));
+      out.appendChild(cell('Looking back', st.cur + (st.cur === 1 ? ' generation' : ' generations'), 'How many rows the highlighted lineages have been followed up from today.'));
+      out.appendChild(cell('Lineages not yet coalesced', k + ' of ' + nn, 'One lineage per sampled haplotype, traced back. Each coalescence turns two of them into one.'));
+      out.appendChild(cell('Generations to the common ancestor', done ? String(tr.T) : 'not reached yet', 'The row where the last two lineages coalesce: the height of this one tree.'));
       var ex = '';
-      if (s.kind === 'const') ex = (4 * st.N * (1 - 1 / nn)).toFixed(1) + ' for ' + nn + ' copies';
+      if (s.kind === 'const') ex = (4 * st.N * (1 - 1 / nn)).toFixed(1) + ' for ' + nn + ' haplotypes';
       else if (nn === 2) ex = czExact(s).mean.toFixed(1) + ' for this pair';
       else ex = 'use repeat below';
-      out.appendChild(cell('Average height to expect', ex, 'Constant size: 4N(1 − 1/n). For two copies in the other settings the page calculates the average exactly, generation by generation. One tree can be far from the average.'));
+      out.appendChild(cell('Average height to expect', ex, 'Constant size: 4N(1 − 1/n). For two haplotypes in the other settings the page calculates the average exactly, generation by generation. One tree can be far from the average.'));
       el('s01-cz-step').disabled = done;
     }
     function tick(){
@@ -729,12 +729,12 @@
       res.T.forEach(function(t){ obs[Math.min(nb - 1, Math.floor((t - 1) / bw))]++; });
       for (g = 1; g < ex.pmf.length; g++) exb[Math.min(nb - 1, Math.floor((g - 1) / bw))] += ex.pmf[g] * res.R;
       var mx = 1; for (var i = 0; i < nb; i++) mx = Math.max(mx, obs[i], exb[i]);
-      var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Histogram of the generations 1,000 pairs of copies waited to meet, with the calculated expectation as a dashed line.' });
+      var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Histogram of the generations 1,000 pairs of haplotypes waited to coalesce, with the calculated expectation as a dashed line.' });
       svg.style.minWidth = '300px';
       function X(t){ return x0 + t / (nb * bw) * (x1 - x0); }
       function Y(v){ return yB - v / mx * (yB - yT); }
       if (s.band){ var a = Math.max(0, s.band[0] - 1), b = Math.min(nb * bw, s.band[1] - 1); if (b > a) svg.appendChild(mk('rect', { x: X(a), y: yT, width: X(b) - X(a), height: yB - yT, fill: css('--code-bg') })); }
-      svg.appendChild(mk('text', { x: 4, y: 14, 'class': 'lab' }, (s.demes === 2 ? 'Pairs from different demes' : '1,000 pairs of copies') + ': generations to meet'));
+      svg.appendChild(mk('text', { x: 4, y: 14, 'class': 'lab' }, (s.demes === 2 ? 'Pairs from different demes' : '1,000 pairs of haplotypes') + ': generations to coalesce'));
       var d = '';
       for (i = 0; i < nb; i++){ var xa = X(i * bw) + 0.6, xw = (x1 - x0) / nb - 1.2, y = Y(obs[i]); if (obs[i] > 0) d += 'M' + xa.toFixed(1) + ' ' + yB + 'V' + y.toFixed(1) + 'h' + xw.toFixed(1) + 'V' + yB + 'z'; }
       svg.appendChild(mk('path', { d: d, fill: css('--accent'), opacity: '0.8' }));
@@ -751,15 +751,15 @@
       var out = el('s01-cz-rout'); out.replaceChildren();
       var isC = s.kind === 'const', C2 = 2 * st.N;
       out.appendChild(cell('Average wait of a pair', res.mean.toFixed(1) + ' ± ' + res.se.toFixed(1), 'Mean of the 1,000 waits, with its standard error: the size of the wobble you expect in such a mean from chance alone. Pressing repeat again gives a new value within about two of these.'));
-      out.appendChild(cell(isC ? 'Expected: 2N' : 'Expected, calculated', ex.mean.toFixed(1), isC ? 'Two times the number of animals, the red line.' : 'Worked out exactly from the chance of meeting in each generation of this setting, the red line. It is not 2N, because the rows are not all 2N wide.'));
-      if (s.band) out.appendChild(cell('Pairs that met ' + BANDNAME[s.kind], Math.round(res.inB * 100) + ' % (calculated ' + Math.round(ex.inBand * 100) + ' %)', 'Share of the 1,000 pairs whose meeting row lies in the grey band, against the exact calculation.'));
+      out.appendChild(cell(isC ? 'Expected: 2N' : 'Expected, calculated', ex.mean.toFixed(1), isC ? 'Two times the number of animals, the red line.' : 'Worked out exactly from the chance of coalescence in each generation of this setting, the red line. It is not 2N, because the rows are not all 2N wide.'));
+      if (s.band) out.appendChild(cell('Pairs that coalesced ' + BANDNAME[s.kind], Math.round(res.inB * 100) + ' % (calculated ' + Math.round(ex.inBand * 100) + ' %)', 'Share of the 1,000 pairs whose coalescence row lies in the grey band, against the exact calculation.'));
       if (s.demes === 2){
-        out.appendChild(cell('Pairs from different demes that met with no migration', res.noMig + ' of ' + res.R, 'It must be zero: two ancestor lines in different blocks have no shared parent copy to pick.'));
+        out.appendChild(cell('Pairs from different demes that coalesced with no migration', res.noMig + ' of ' + res.R, 'It must be zero: two lineages in different blocks have no shared parent haplotype to pick.'));
         var es = czExact(s, true).mean;
         out.appendChild(cell('Pair from the same deme', (res.same).toFixed(1) + ' (calculated ' + es.toFixed(1) + ')', 'Average wait of 1,000 pairs that start in one block.'));
       }
-      out.appendChild(cell('Height of a tree of ' + res.n + ' copies', res.hm.toFixed(1) + ' ± ' + res.hse.toFixed(1) + (isC ? ' (4N(1 − 1/n) = ' + (4 * st.N * (1 - 1 / res.n)).toFixed(1) + ')' : ''), 'Average generations until the ancestor lines of all sampled copies have met. The formula assumes at most two ancestor lines meet in a generation; in a very small toy population several can, which brings the tree height down a little.'));
-      out.appendChild(cell('Time with the last two ancestor lines', res.l2.toFixed(1) + (isC ? ' (2N = ' + C2 + ')' : ''), 'Average generations with exactly two ancestor lines left. If the last three ancestor lines meet in one generation, this time is zero for that tree.'));
+      out.appendChild(cell('Height of a tree of ' + res.n + ' haplotypes', res.hm.toFixed(1) + ' ± ' + res.hse.toFixed(1) + (isC ? ' (4N(1 − 1/n) = ' + (4 * st.N * (1 - 1 / res.n)).toFixed(1) + ')' : ''), 'Average generations until the lineages of all sampled haplotypes have coalesced. The formula assumes at most two lineages coalesce in a generation; in a very small toy population several can, which brings the tree height down a little.'));
+      out.appendChild(cell('Time with the last two lineages', res.l2.toFixed(1) + (isC ? ' (2N = ' + C2 + ')' : ''), 'Average generations with exactly two lineages left. If the last three lineages coalesce in one generation, this time is zero for that tree.'));
     }
 
     function kindSet(v){
@@ -771,8 +771,8 @@
     function sliders(){
       st.N = +el('s01-cz-N').value; st.n = +el('s01-cz-n').value;
       var c = spec().size(0);
-      el('s01-cz-N-o').textContent = st.N + ' animals = ' + 2 * st.N + ' copies';
-      el('s01-cz-n-o').textContent = st.n > c ? c + ' (all copies alive today)' : String(st.n);
+      el('s01-cz-N-o').textContent = st.N + ' animals = ' + 2 * st.N + ' haplotypes';
+      el('s01-cz-n-o').textContent = st.n > c ? c + ' (all haplotypes alive today)' : String(st.n);
     }
     el('s01-cz-kind').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ st.kind = b.getAttribute('data-v'); sliders(); kindSet(st.kind); }); });
     el('s01-cz-N').addEventListener('input', function(){ sliders(); clearHist(); newPop(); });
@@ -830,12 +830,12 @@
     host.textContent = '';
     var bad = css('--bad'), fg = css('--fg'), mut = css('--muted'), acc = css('--accent');
     /* 1 */
-    var s1 = cell('1. One animal, two copies', 'Each chromosome is there twice: one copy from the mother, one from the father.', 'Two long bars: the two copies of one chromosome in one animal.');
+    var s1 = cell('1. One animal, two haplotypes', 'Each chromosome is there twice: one haplotype from the mother, one from the father.', 'Two long bars: the two haplotypes of one chromosome in one animal.');
     copies(s1, false);
-    s1.appendChild(mk('text', { x: X0, y: YM - 10 }, 'copy from the mother'));
-    s1.appendChild(mk('text', { x: X0, y: YF + 18 }, 'copy from the father'));
+    s1.appendChild(mk('text', { x: X0, y: YM - 10 }, 'haplotype from the mother'));
+    s1.appendChild(mk('text', { x: X0, y: YF + 18 }, 'haplotype from the father'));
     /* 2 */
-    var s2 = cell('2. Recombination cut it into pieces', 'Each piece has its own common ancestor of the two copies, at its own time back (TMRCA): the higher the peak, the older the ancestor.', 'The two copies cut into 8 pieces; above each piece, two ancestor lines meet at a different height.');
+    var s2 = cell('2. Recombination cut it into loci', 'Each locus has its own common ancestor of the two haplotypes, at its own time back (TMRCA): the higher the peak, the older the ancestor.', 'The two haplotypes cut into 8 loci; above each locus, two lineages coalesce at a different height.');
     copies(s2, true);
     var f = 0, lmax = Math.log(50000), lmin = Math.log(800);
     PC.forEach(function(p){
@@ -846,7 +846,7 @@
     });
     s2.appendChild(mk('text', { x: X0, y: 12 }, '↑ older ancestor'));
     /* 3 */
-    var s3 = cell('3. Differences date each piece', 'Where the two copies differ (heterozygous sites, red ticks) is the clock: many per base in a piece mean an old ancestor, few a recent one.', 'The 8 pieces with red ticks at heterozygous sites: dense in pieces with an old ancestor, sparse in recent ones.');
+    var s3 = cell('3. Differences date each locus', 'Where the two haplotypes differ (heterozygous sites, red ticks) is the clock: many per base in a locus mean an old ancestor, few a recent one.', 'The 8 loci with red ticks at heterozygous sites: dense in loci with an old ancestor, sparse in recent ones.');
     copies(s3, true);
     f = 0;
     PC.forEach(function(p, i){
@@ -855,10 +855,10 @@
       s3.appendChild(mk('text', { x: (a + b) / 2, y: YM - 14, 'text-anchor': 'middle', fill: mut }, String(n)));
       f += p.l / L;
     });
-    s3.appendChild(mk('text', { x: X0, y: 40 }, 'red tick: the copies differ'));
-    s3.appendChild(mk('text', { x: X0, y: 54 }, 'number: ticks in the piece'));
+    s3.appendChild(mk('text', { x: X0, y: 40 }, 'red tick: the haplotypes differ'));
+    s3.appendChild(mk('text', { x: X0, y: 54 }, 'number: ticks in the locus'));
     /* 4 */
-    var s4 = cell('4. Count pieces by their time', 'Of 1,000 pieces, how many met in each period back from today. They pile up in the period when the population was small.', 'Bar chart: pieces of 1,000 that met in each of four periods; most met in the bottleneck period.');
+    var s4 = cell('4. Count loci by their time', 'Of 1,000 loci, how many coalesced in each period back from today. They pile up in the period when the population was small.', 'Bar chart: loci of 1,000 that coalesced in each of four periods; most coalesced in the bottleneck period.');
     var bx = 30, bw = 38, yB = 118, yT = 18, mx = Math.max.apply(null, P.map(function(p){ return p.met; }));
     P.forEach(function(p, i){
       var h = p.met / mx * (yB - yT), x = bx + i * (bw + 4);
@@ -868,7 +868,7 @@
     });
     s4.appendChild(mk('text', { x: W / 2, y: H - 4, 'text-anchor': 'middle' }, 'thousand generations ago'));
     /* 5 */
-    var s5 = cell('5. Turn the counts into Ne', 'Meeting chance per generation is 1/(2Ne): many meetings in a period mean a small population then, few a large one.', 'Step chart of effective population size: 20,000, then 2,000 during the bottleneck, then 20,000 further back.');
+    var s5 = cell('5. Turn the counts into Ne', 'Coalescence chance per generation is 1/(2Ne): many coalescences in a period mean a small population then, few a large one.', 'Step chart of effective population size: 20,000, then 2,000 during the bottleneck, then 20,000 further back.');
     var yv = function(ne){ return yB - Math.log10(ne / 500) / Math.log10(40000 / 500) * (yB - yT); }, d = '';
     P.forEach(function(p, i){ var x = bx + i * (bw + 4); d += (i ? 'L' : 'M') + x + ' ' + yv(p.ne) + 'H' + (x + bw + 4); s5.appendChild(mk('text', { x: x + bw / 2, y: yB + 11, 'text-anchor': 'middle', fill: mut }, p.lab)); });
     s5.appendChild(mk('path', { d: d, fill: 'none', stroke: acc, 'stroke-width': 2.4 }));

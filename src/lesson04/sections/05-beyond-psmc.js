@@ -119,7 +119,7 @@
       var yp = function(v){ v = Math.min(Math.max(v, yMin), yMax * 1.02); return Y0 + PH - (Math.log10(v) - Math.log10(yMin)) / (Math.log10(yMax) - Math.log10(yMin)) * PH; };
       var svg = mk('svg', { viewBox: '0 0 ' + W + ' 336', width: '100%', role: 'img', 'aria-label': 'Inverse instantaneous coalescence rate over time for the island model and the equivalent panmictic history' });
       svg.style.minWidth = '600px';
-      svg.appendChild(mk('text', { x: X0, y: 14, 'class': 'lab' }, 'IICR of two genome copies: the curve PSMC estimates (log-log)'));
+      svg.appendChild(mk('text', { x: X0, y: 14, 'class': 'lab' }, 'IICR of two haplotypes: the curve PSMC estimates (log-log)'));
       // grid + axes
       for (var e = Math.ceil(Math.log10(yMin)); e <= Math.log10(yMax); e++){
         var y = yp(Math.pow(10, e));
@@ -179,12 +179,12 @@
         dv.appendChild(s); dv.appendChild(b); out.appendChild(dv);
       }
       cell('True size change in World A', 'none', 'Every island keeps N diploid animals for ever; only migration links them.');
-      cell('Apparent ancient size', anc.toFixed(1) + ' × N = ' + fmtInt(anc * Nd), 'IICR far back in time. It is larger than the total census of all islands (n × N = ' + fmtInt(n * Nd) + '): restricted migration keeps ancestor lines apart for longer.');
+      cell('Apparent ancient size', anc.toFixed(1) + ' × N = ' + fmtInt(anc * Nd), 'IICR far back in time. It is larger than the total census of all islands (n × N = ' + fmtInt(n * Nd) + '): restricted migration keeps lineages separate for longer.');
       if (samp === 's'){
-        cell('Apparent recent size', '≈ ' + curveS[0][1].toFixed(2) + ' × N = ' + fmtInt(curveS[0][1] * Nd), 'IICR near the present: two copies from one island first see only that island.');
+        cell('Apparent recent size', '≈ ' + curveS[0][1].toFixed(2) + ' × N = ' + fmtInt(curveS[0][1] * Nd), 'IICR near the present: two haplotypes from one island first see only that island.');
         cell('Apparent "decline"', tLo && tHi ? fmtYears(tHi * 2 * Nd) + ' → ' + fmtYears(tLo * 2 * Nd) + ' ago' : 'n/a', 'Times where the curve has fallen 90 % and 10 % of the way (on a log scale) from its ancient to its recent value. Years = time × 2N generations × 1 year.');
       } else {
-        cell('Apparent recent size', 'very large, falling', 'Two copies from different islands cannot meet until a migrant brings them together, so the coalescence rate near the present is close to 0 and its inverse is huge.');
+        cell('Apparent recent size', 'very large, falling', 'Two haplotypes from different islands cannot coalesce until a migrant brings them together, so the coalescence rate near the present is close to 0 and its inverse is huge.');
         cell('World B with this sampling', 'unchanged', 'World B has one population, so where the animals were sampled makes no difference to its curve: the dashed line stays where it was.');
       }
     }
@@ -386,7 +386,7 @@
     var X = wfLayout(pop, G), spec = pop.spec;
     function px(g, i){ return x0 + X[g][i] * (x1 - x0); }
     function py(g){ return y0 + (G - g) * pitch; }
-    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of copies, one row per generation, with the link from each copy to its parent copy' });
+    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of haplotypes, one row per generation, with the link from each haplotype to its parent haplotype' });
     svg.style.minWidth = '300px';
     if (o.shade){
       var a = Math.min(o.shade[1], G + 1), b = Math.max(o.shade[0], 0);
@@ -459,32 +459,32 @@
     var b = wfBase(host, pop, { W: W, G: ROWS, x0: 58, pitch: 10, maxH: 430,
       title: NAME[st.reader] + ' (generations back at left)',
       label: function(g){ return g % 10 === 0 ? String(g) : ''; },
-      aria: 'Thirty copies over forty generations, with the ancestor lines followed by ' + NAME[st.reader] + ' in colour' });
+      aria: 'Thirty haplotypes over forty generations, with the lineages followed by ' + NAME[st.reader] + ' in colour' });
     var out = el('s05-wf-out'), say = el('s05-wf-say'), cells = [], text;
     var trP = wfTrace(pop, pair), trS = wfTrace(pop, use);
     if (st.reader === 'psmc'){
-      wfOver(b, trP, trP.T, { noBand: true, colour: '--accent', endLabel: 'met ' + trP.T + ' generations ago' });
-      cells = [cell('Lines followed', '2'), cell('They met, generations ago', seen(trP.T))];
-      text = 'PSMC follows the two copies of one animal back to their meeting. The number of copies sampled does not matter here: it always reads one pair.';
+      wfOver(b, trP, trP.T, { noBand: true, colour: '--accent', endLabel: 'coalesced ' + trP.T + ' generations ago' });
+      cells = [cell('Lineages followed', '2'), cell('They coalesced, generations ago', seen(trP.T))];
+      text = 'PSMC follows the two haplotypes of one animal back to their coalescence. The number of haplotypes sampled does not matter here: it always reads one pair.';
     } else if (st.reader === 'msmc'){
       var f = trS.meets[0].g;
       wfOver(b, trS, f, { colour: '--accent' });
-      cells = [cell('Lines followed', String(st.n)), cell('Pairs among them', String(st.n * (st.n - 1) / 2)), cell('First meeting, generations ago', seen(f))];
-      text = 'MSMC follows all the sampled copies, but only up to the first meeting between any two of them. It also keeps which two met. Everything further back in this stretch is not read.';
+      cells = [cell('Lineages followed', String(st.n)), cell('Pairs among them', String(st.n * (st.n - 1) / 2)), cell('First coalescence, generations ago', seen(f))];
+      text = 'MSMC follows all the sampled haplotypes, but only up to the first coalescence between any two of them. It also keeps which two coalesced. Everything further back in this locus is not read.';
     } else if (st.reader === 'msmc2'){
       var ts = [];
       for (i = 0; i < st.n; i++) for (var k = i + 1; k < st.n; k++) ts.push(wfTrace(pop, [use[i], use[k]]).T);
       ts.sort(function(a, c){ return a - c; });
       wfOver(b, trS, trS.T, { noBand: true, colour: '--accent' });
-      cells = [cell('Pairs read one by one', String(ts.length)), cell('Earliest pair met', seen(ts[0])), cell('Latest pair met', seen(ts[ts.length - 1]))];
-      text = 'MSMC2 does not stop at the first meeting. It reads each selected pair separately, as PSMC would, and combines them. The pairs share ancestors, so they are not independent: ' + ts.length + ' pairs here do not hold ' + ts.length + ' separate histories.';
+      cells = [cell('Pairs read one by one', String(ts.length)), cell('Earliest pair coalesced', seen(ts[0])), cell('Latest pair coalesced', seen(ts[ts.length - 1]))];
+      text = 'MSMC2 does not stop at the first coalescence. It reads each selected pair separately, as PSMC would, and combines them. The pairs share ancestors, so they are not independent: ' + ts.length + ' pairs here do not hold ' + ts.length + ' separate histories.';
     } else {
-      wfOver(b, trP, trP.T, { noBand: true, colour: '--accent', endLabel: 'pair met ' + trP.T + ' generations ago' });
+      wfOver(b, trP, trP.T, { noBand: true, colour: '--accent', endLabel: 'pair coalesced ' + trP.T + ' generations ago' });
       use.slice(2).forEach(function(c){
         b.over.appendChild(mk('circle', { cx: b.px(0, c), cy: b.py(0), r: 6, fill: 'none', stroke: css('--het'), 'stroke-width': 2 }));
       });
-      cells = [cell('Distinguished pair met', seen(trP.T)), cell('Other copies, allele counts only', String(st.n - 2))];
-      text = 'SMC++ follows one distinguished pair, as PSMC does. The other copies (ringed in the bottom row) are not followed as lines. At each site they give only a count: how many of them carry the allele. That count helps to date the pair, because it is linked to the pair\'s meeting time, and phasing is not needed.';
+      cells = [cell('Distinguished pair coalesced', seen(trP.T)), cell('Other haplotypes, allele counts only', String(st.n - 2))];
+      text = 'SMC++ follows one distinguished pair, as PSMC does. The other haplotypes (ringed in the bottom row) are not followed as lineages. At each site they give only a count: how many of them carry the allele. That count helps to date the pair, because it is linked to the pair\'s coalescence time, and phasing is not needed.';
     }
     out.replaceChildren.apply(out, cells);
     say.textContent = text;
@@ -508,7 +508,7 @@
       return '<tr><td>' + n + '</td><td>' + n * (n - 1) / 2 + '</td><td>' + firstMeet(n, 10000, r).toFixed(2) + '</td><td>' + exact(n, C).toFixed(2) +
         '</td><td>' + Math.round(exact(n, 3000)).toLocaleString('en-US') + '</td></tr>';
     }).join('');
-    el('s05-wf-tab').innerHTML = '<div class="tbl"><table style="min-width:440px"><thead><tr><th>Copies followed</th><th>Pairs</th><th>Mean wait, 10,000 runs (30 copies)</th><th>Exact (30 copies)</th><th>Exact (3,000 copies)</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    el('s05-wf-tab').innerHTML = '<div class="tbl"><table style="min-width:440px"><thead><tr><th>Haplotypes followed</th><th>Pairs</th><th>Mean wait, 10,000 runs (30 haplotypes)</th><th>Exact (30 haplotypes)</th><th>Exact (3,000 haplotypes)</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
   function seg(id, fn){
     var g = el(id);
