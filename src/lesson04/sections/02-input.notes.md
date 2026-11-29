@@ -59,3 +59,6 @@
 - No mappability tool command given (SNPable/GenMap not checked).
 - Duplicate marking for long-read libraries: not discussed (no doc checked).
 - The "stricter bin rule (<50 callable)" is from lab notes about our own script; the script is not public.
+
+## 2026-11-29: bins explained once
+The psmcfa definition (from "What the input is"), the simple-explanation box "why PSMC only needs differ or not per 100 bases" and the former part "5. fq2psmcfa and its 100-bp bins" were merged into one part near the top, "The bins PSMC reads: the psmcfa file" (id s02-bins): definition and toy, why bins are enough (links to s01 scheme part 3), the fq2psmcfa rules from utils/fq2psmcfa.c (unchanged), saturation between species, "every wrong letter moves the curve" (from the box), the counting command. "6. Checks" became "5. Checks". s03 step-by-step item 1 now links to s02-bins instead of re-explaining the letters.
