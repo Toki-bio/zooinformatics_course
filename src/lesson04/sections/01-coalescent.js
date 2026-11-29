@@ -137,7 +137,7 @@
     svg.appendChild(mk('path', { d: d, fill: 'none', stroke: css('--accent'), 'stroke-width': 2.5 }));
     // bottom panel: histogram
     var yB = 196, hB = 120;
-    svg.appendChild(mk('text', { x: X0, y: yB - 18, 'class': 'lab' }, 'Share of the chromosome whose two copies coalesce at each time (TMRCA)'));
+    svg.appendChild(mk('text', { x: X0, y: yB - 18, 'class': 'lab' }, 'Share of the chromosome whose two copies meet at each time (TMRCA)'));
     var obs = new Float64Array(NB), exp = new Float64Array(NB);
     for (var s = 0; s < nSeg; s++){
       var b = Math.floor((Math.log10(segT[s]) - TX0) * BPD);
@@ -296,7 +296,7 @@
       'Share of the chromosome whose two copies found their common ancestor in each period of your history (generations ago). The dashed curve in the histogram is the expectation; this is one animal.'));
     var surv = Math.exp(-H(20000, N));
     out.appendChild(cell('Still separate at 20,000 generations (expected)', Math.round(surv * 100) + ' %',
-      'Share of the genome whose two copies have not yet coalesced 20,000 generations back, exp(− sum of generations / 2 Nₑ). Only these pieces carry any information about older times.'));
+      'Share of the genome whose two copies have not yet met 20,000 generations back, exp(− sum of generations / 2 Nₑ). Only these pieces carry any information about older times.'));
   }
 
   var raf = 0;

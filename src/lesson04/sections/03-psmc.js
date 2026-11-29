@@ -366,7 +366,7 @@
     var X = wfLayout(pop, G), spec = pop.spec;
     function px(g, i){ return x0 + X[g][i] * (x1 - x0); }
     function py(g){ return y0 + (G - g) * pitch; }
-    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of gene copies, one row per generation, with the link from each copy to its parent' });
+    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of copies, one row per generation, with the link from each copy to its parent copy' });
     svg.style.minWidth = '300px';
     if (o.shade){
       var a = Math.min(o.shade[1], G + 1), b = Math.max(o.shade[0], 0);
@@ -768,7 +768,7 @@
       var tr = wfTrace(pop, [0, 1]);
       var bse = wfBase(host, pop, { W: W, G: ROWS, x0: 58, pitch: 13, title: 'Coalescent picture of the selected piece',
         label: function(g){ if (g === 0) return 'today'; var v = rowT(g); return g % 6 === 0 ? gen(v) : ''; },
-        aria: 'Rows of gene copies through time, wider where the population was larger. The two copies of the selected piece meet at the row of its time.' });
+        aria: 'Rows of copies through time, wider where the population was larger. The two copies of the selected piece meet at the row of its time.' });
       wfOver(bse, tr, tr.T, { noBand: true, colour: '--accent', endLabel: 'met ' + n0(s.T) + ' generations ago' });
       var out = el('s03-pr-sel'); out.replaceChildren();
       out.appendChild(box('This piece', n0(s.L) + ' bases, ' + s.k + (s.k === 1 ? ' het' : ' hets'), 'Bases between its two breakpoints, and the heterozygous sites on it.'));

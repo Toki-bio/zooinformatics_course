@@ -179,12 +179,12 @@
         dv.appendChild(s); dv.appendChild(b); out.appendChild(dv);
       }
       cell('True size change in World A', 'none', 'Every island keeps N diploid animals for ever; only migration links them.');
-      cell('Apparent ancient size', anc.toFixed(1) + ' × N = ' + fmtInt(anc * Nd), 'IICR far back in time. It is larger than the total census of all islands (n × N = ' + fmtInt(n * Nd) + '): restricted migration keeps lineages apart for longer.');
+      cell('Apparent ancient size', anc.toFixed(1) + ' × N = ' + fmtInt(anc * Nd), 'IICR far back in time. It is larger than the total census of all islands (n × N = ' + fmtInt(n * Nd) + '): restricted migration keeps ancestor lines apart for longer.');
       if (samp === 's'){
         cell('Apparent recent size', '≈ ' + curveS[0][1].toFixed(2) + ' × N = ' + fmtInt(curveS[0][1] * Nd), 'IICR near the present: two copies from one island first see only that island.');
         cell('Apparent "decline"', tLo && tHi ? fmtYears(tHi * 2 * Nd) + ' → ' + fmtYears(tLo * 2 * Nd) + ' ago' : 'n/a', 'Times where the curve has fallen 90 % and 10 % of the way (on a log scale) from its ancient to its recent value. Years = time × 2N generations × 1 year.');
       } else {
-        cell('Apparent recent size', 'very large, falling', 'Two copies from different islands cannot coalesce until a migrant brings them together, so the coalescence rate near the present is close to 0 and its inverse is huge.');
+        cell('Apparent recent size', 'very large, falling', 'Two copies from different islands cannot meet until a migrant brings them together, so the coalescence rate near the present is close to 0 and its inverse is huge.');
         cell('World B with this sampling', 'unchanged', 'World B has one population, so where the animals were sampled makes no difference to its curve: the dashed line stays where it was.');
       }
     }
@@ -260,7 +260,7 @@
           if (ph){ rec.push('msmcX'); if (q === 'flow') rec.push('msmcIM'); }
           rec.push('s07');
           if (!ph) no.push(['MSMC2 cross-coalescence', 'Needs phased haplotypes; with <code>-s</code> every heterozygous site of an unphased animal is ambiguous and skipped.']);
-          if (q === 'flow') no.push(['<span class="tip" title="Tests that count ABBA versus BABA site patterns in four genomes (two sister lineages, a third lineage, an outgroup). An excess of one pattern points to gene flow between the third lineage and one sister, not between the two sisters themselves.">D-statistics (ABBA-BABA)</span>', 'Cannot test gene flow between sister species with one genome each (<a href="#s07">s07</a>).']);
+          if (q === 'flow') no.push(['<span class="tip" title="Tests that count ABBA versus BABA site patterns in four genomes (two sister species, a third species, an outgroup). An excess of one pattern points to gene flow between the third lineage and one sister, not between the two sisters themselves.">D-statistics (ABBA-BABA)</span>', 'Cannot test gene flow between sister species with one genome each (<a href="#s07">s07</a>).']);
           no.push(['SMC++ split / SFS methods', 'With one animal per population there is almost no frequency information to fit (our inference).']);
         } else {
           if (q === 'split') rec.push('smcS');
@@ -386,7 +386,7 @@
     var X = wfLayout(pop, G), spec = pop.spec;
     function px(g, i){ return x0 + X[g][i] * (x1 - x0); }
     function py(g){ return y0 + (G - g) * pitch; }
-    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of gene copies, one row per generation, with the link from each copy to its parent' });
+    var svg = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria || 'Rows of copies, one row per generation, with the link from each copy to its parent copy' });
     svg.style.minWidth = '300px';
     if (o.shade){
       var a = Math.min(o.shade[1], G + 1), b = Math.max(o.shade[0], 0);
@@ -459,7 +459,7 @@
     var b = wfBase(host, pop, { W: W, G: ROWS, x0: 58, pitch: 10, maxH: 430,
       title: NAME[st.reader] + ' (generations back at left)',
       label: function(g){ return g % 10 === 0 ? String(g) : ''; },
-      aria: 'Thirty gene copies over forty generations, with the lines followed by ' + NAME[st.reader] + ' in colour' });
+      aria: 'Thirty copies over forty generations, with the ancestor lines followed by ' + NAME[st.reader] + ' in colour' });
     var out = el('s05-wf-out'), say = el('s05-wf-say'), cells = [], text;
     var trP = wfTrace(pop, pair), trS = wfTrace(pop, use);
     if (st.reader === 'psmc'){
