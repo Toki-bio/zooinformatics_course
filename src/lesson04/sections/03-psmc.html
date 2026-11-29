@@ -3,17 +3,57 @@
   <p class="lede">PSMC (the <dfn>pairwise sequentially Markovian coalescent</dfn>, Li &amp; Durbin 2011) takes the heterozygous sites of one diploid genome and returns a curve of "effective population size" through time. It is the most used method of this lesson and the one every other method is compared with. This section explains what the program actually does, what each option means, how to bootstrap it, how to plot it, and what the curve can and cannot tell you.</p>
 
   <div class="s03-pr">
-  <h3 id="s03-principle">The principle of PSMC</h3>
-  <p>PSMC does what <a href="#s01-scheme">the whole scheme</a> of s01 describes: one genome, cut by recombination into loci (non-recombining regions) with their own TMRCA, dated by their heterozygous sites, counted per time period and turned into N<sub>e</sub> per period. It differs from the scheme in one thing only, and that one thing is the program: <b>it cannot see the loci</b>. Their edges leave no mark in the sequence. So PSMC uses a <dfn>hidden Markov model</dfn> (HMM): a model that walks along the sequence and, at each step, considers every possible value of something it cannot see (the <i>hidden state</i>, here the TMRCA), scoring each by what it can see (here: a heterozygous site or not). <i>Markov</i> means that the state at the next step depends only on the current one. In Li &amp; Durbin's words, "the hidden states are discretized TMRCA and the transitions represent ancestral recombination events":</p>
-  <ul>
-    <li><b>Step along the genome</b> in <span class="tip" title="The .psmcfa input: the callable genome cut into 100-bp bins, each marked as with or without a heterozygous site (s02).">100-bp bins</span>; in each, the observation is "het or not".</li>
-    <li><b>Hidden state</b> of a bin: the time interval its TMRCA falls in. The older the interval, the likelier a het.</li>
-    <li><b>Transition</b> to the next bin: a recombination may start a new locus with a new TMRCA. The new TMRCA depends on the old one, and the model includes this, so neighbouring loci are not treated as independent.</li>
-    <li><b>The result</b>: for every interval, how much of the genome is expected to have its TMRCA there. From those shares come the coalescence rates and N<sub>e</sub> per interval, as in part 5 of the scheme, read from the present backward, because an interval can only hold coalescences of loci not yet coalesced when it begins.</li>
-  </ul>
+  <h3 id="s03-principle">How PSMC gets from one genome to a curve</h3>
+  <p><a href="#s01-scheme">The whole scheme</a> of s01 suggests an obvious plan: cut the genome into bins, find the recombination edges, date each locus from its heterozygous sites, count the dates into N<sub>e</sub>, and fit a curve. Follow that plan until it breaks. The method that PSMC uses is what repairs the broken step.</p>
 
-  <h4>What PSMC needs from recombination</h4>
-  <p>Without recombination a chromosome pair would have one TMRCA: a single sample of the history (Li &amp; Durbin: "the statistical resolution of inferences from any one locus is poor"). With it, one genome is many samples (part 2 of the scheme). But each locus tells little. A locus with TMRCA T has hets at a density of 2μT and a length of about 1/(2rT), r being the recombination rate. The T cancels: on average a locus holds about <b>μ/r hets, whatever its age</b>, and some hold none. If r is high compared with μ, most loci are too short to hold a het, and the times can be read only as a blur, however many loci there are. PSMC does not take r from a genetic map; it estimates the scaled rate ρ together with the mutation rate θ and the sizes. Why the recent and the far past are thin is explained in <a href="#s01">s01</a> (<a href="#s01-limits">What the curve can and cannot say</a>).</p>
+  <h4>1. Bins: this works</h4>
+  <p>The diploid genome is cut into 100-bp bins, each marked <code>K</code> (at least one heterozygous site), <code>T</code> (none) or <code>N</code> (too few callable bases); how the file is made is in <a href="#s02-bins">s02</a>. PSMC sees nothing but this string:</p>
+  <div class="toy">TTTTT<span class="h">K</span>TTTTTTTTTT<span class="h">K</span>TT<span class="h">K</span>TTT<span class="h">K</span>TTTTTTTTTTTTTTT<span class="h">K</span></div>
+
+  <h4>2. Finding the edges: this breaks</h4>
+  <p>Where did recombination happen? Nothing in the string marks it. An edge shows only as a change in how often <code>K</code> appears, and <code>K</code> is rare. A locus with TMRCA T has heterozygous sites at a density of 2μT and a length of about 1/(2rT), r being the recombination rate. The T cancels: on average a locus holds about <b>μ/r heterozygous sites, whatever its age</b>, about one when mutation and recombination are equally frequent. Many loci hold none.</p>
+
+  <h4>3. Dating each locus: this fails too</h4>
+  <p>You do not know where a locus starts or ends, and zero or one heterozygous site cannot give a time. A long run of <code>T</code> could be one young locus, or several loci that happen to have no heterozygous site.</p>
+
+  <h4>4. Turn the question round</h4>
+  <p>We cannot go from the data to the history directly, but we can go from a history to the data. Take any population size history. The <span class="tip" title="Coalescent: the model of lineages traced back in time until they coalesce; s01.">coalescent</span> then gives three things:</p>
+  <ol>
+    <li><b>How likely each TMRCA is</b>: a small N<sub>e</sub> in a period means many coalescences in it.</li>
+    <li><b>How likely a recombination is</b> between one bin and the next, and which new TMRCA follows it.</li>
+    <li><b>How likely a bin is to be <code>K</code></b>, given its TMRCA: the older, the likelier.</li>
+  </ol>
+  <p>Those three rules are <b>the model</b>. They add nothing to the scheme of s01; they are the same path (history → loci with their TMRCAs → heterozygous sites) written as probabilities. Now use them backwards: for any proposed history, one can calculate how probable the observed <code>K</code>/<code>T</code> string is. PSMC searches for the history that makes it most probable.</p>
+
+  <h4>5. Why it is a hidden Markov model</h4>
+  <p>A <dfn>hidden Markov model</dfn> (HMM) walks along a sequence in which something real cannot be seen. <b>Hidden</b>: each bin has a TMRCA, but only <code>K</code> or <code>T</code> is visible. <b>Markov</b>: along the chromosome, the TMRCA of the next bin depends only on that of the current one (an approximation of how recombination builds chromosomes). In Li &amp; Durbin's words, "the hidden states are discretized TMRCA and the transitions represent ancestral recombination events". The hidden states are time intervals (64 with the usual setting).</p>
+  <p>The gain is that the unknown edges stop being a problem. The program never decides where they are. For every bin it computes the probability of each time interval, using the whole sequence on both sides of the bin (the <span class="tip" title="Forward-backward algorithm: one pass along the sequence from the left and one from the right, which together give the probability of each hidden state at each position given all the data.">forward-backward algorithm</span>), and adds up all possible placements of the edges, each weighted by its probability. A bin with too little information of its own borrows it from its neighbours.</p>
+
+  <h4>6. Fitting: N<sub>e</sub> is the guess being tested</h4>
+  <p>N<sub>e</sub> is not calculated from dated loci at the end. It is among the unknowns the program adjusts: the scaled mutation rate θ<sub>0</sub>, the scaled recombination rate ρ<sub>0</sub> (estimated from the data, not taken from a genetic map) and the relative population size λ<sub>k</sub> in the time intervals. It starts from a guess and repeats two steps (the <span class="tip" title="Expectation-maximisation: alternate between (E) computing, for the current parameters, how probable each hidden state is at each bin, and (M) choosing new parameters that best explain those expected states. Each round can only improve the likelihood.">EM algorithm</span>):</p>
+  <ul>
+    <li><b>E step:</b> with the current sizes, compute how often each time interval and each change between intervals is expected along the genome.</li>
+    <li><b>M step:</b> choose new θ<sub>0</sub>, ρ<sub>0</sub> and sizes that explain those expectations best.</li>
+  </ul>
+  <p>Each round makes the observed string more probable; the number of rounds is set with <code>-N</code> (the README uses 25). So "fitting the curve" is this loop itself, not a separate last step. The expected number of loci per interval, read from the present backward, carries the same information as the counts of part 5 of the scheme.</p>
+
+  <h4>7. From model units to years</h4>
+  <p>The result is in relative units: sizes λ<sub>k</sub> and times in units of 2N<sub>0</sub> generations. With a mutation rate μ and a generation time g (<a href="#s04">s04</a>), and bins of 100 bases:</p>
+  <div class="formula">N<sub>0</sub> = θ<sub>0</sub> / (4 μ × 100)<br>N<sub>e</sub> in interval k = λ<sub>k</sub> N<sub>0</sub><br>time = 2 N<sub>0</sub> t<sub>k</sub> generations (× g for years)</div>
+
+  <h4>The obvious plan and what PSMC does</h4>
+  <div class="tbl"><table>
+    <thead><tr><th>Obvious plan</th><th>What PSMC does</th></tr></thead>
+    <tbody>
+      <tr><td>Cut into 100-bp bins</td><td>The same</td></tr>
+      <tr><td>Find the recombination edges</td><td>Not done: all positions of the edges are weighed</td></tr>
+      <tr><td>Date each locus from its heterozygous sites</td><td>For each bin, a probability for each time, using its neighbours</td></tr>
+      <tr><td>Compute N<sub>e</sub> from the dates</td><td>N<sub>e</sub> is the guess being tested</td></tr>
+      <tr><td>Fit a curve</td><td>Adjust N<sub>e</sub>, recompute the times, repeat until it stops improving</td></tr>
+    </tbody>
+  </table></div>
+  <p>Two things follow. Without recombination a chromosome pair would have one TMRCA, a single sample of the history (Li &amp; Durbin: "the statistical resolution of inferences from any one locus is poor"). And if r is high compared with μ, most loci are too short to hold a heterozygous site, so the times can be read only as a blur, however many loci there are. Why the recent and the far past are thin is explained in <a href="#s01-limits">What the curve can and cannot say</a>.</p>
+
   <section class="tool explain" aria-labelledby="s03-pr-h">
     <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s03-pr-h">Walk along one animal's chromosome pair</h3></div>
     <p class="tool-note">The page simulates a 10-Mb chromosome pair under the model PSMC assumes (the sequentially Markovian coalescent, with the transition of Li &amp; Durbin 2011), then forgets the true times and reads them back from the het / no-het bins alone, with a small hidden Markov model. Toy values: μ = 2.5 × 10<sup>−8</sup> per base per generation, 100-bp bins, 12 time intervals placed with PSMC's own formula. Times are in generations.</p>
@@ -44,15 +84,6 @@
     <p class="tool-note"><b>Where the toy differs from PSMC.</b> PSMC does not literally count and divide. Its EM algorithm computes the expected use of every state and transition under the current parameters, then searches numerically for the θ, ρ, T<sub>max</sub> and sizes that fit them best (<code>em.c</code>). It ties intervals together with <code>-p</code>, and it reads a whole genome. The toy uses only the shares per interval, with the rule of part 5 of the <a href="#s01-scheme">s01 scheme</a>, for five rounds, on one 10-Mb chromosome, with r given. The principle is the same; the numbers are not PSMC output.</p>
   </section>
   </div>
-
-  <h3>What PSMC does, step by step</h3>
-  <ol class="steps">
-    <li><div><b>Input: one line of bins per sequence</b><div class="d">The <code>.psmcfa</code> file: one letter per 100-bp bin, <code>K</code>, <code>T</code> or <code>N</code> (<a href="#s02-bins">s02</a>).</div><div class="t">fq2psmcfa · our own script</div></div></li>
-    <li><div><b>Hidden states: discretised coalescence times</b><div class="d">Time is cut into atomic intervals (64 with the usual setting). Each bin's hidden state is the interval its TMRCA falls in. The chance of a <code>K</code> bin depends on that state: older TMRCA, more mutations.</div></div></li>
-    <li><div><b>Transitions: recombination</b><div class="d">Moving to the next bin, a recombination can change the TMRCA. How often it changes and to which interval follows from the coalescent with the current population sizes.</div></div></li>
-    <li><div><b>Fit by EM</b><div class="d">The <span class="tip" title="Expectation-maximisation: alternate between (E) computing, for the current parameters, how probable each hidden state is at each bin, and (M) choosing new parameters that best explain those expected states. Each round can only improve the likelihood.">EM algorithm</span> adjusts the scaled mutation rate θ<sub>0</sub>, recombination rate ρ<sub>0</sub> and one relative size λ per parameter group, round after round (<code>-N</code>).</div><div class="t">psmc</div></div></li>
-    <li><div><b>Scale and plot</b><div class="d">Everything comes out in units of 2N<sub>0</sub> generations; a mutation rate and a generation time turn it into years and individuals.</div><div class="t">psmc_plot.pl · <a href="#s04">s04</a></div></div></li>
-  </ol>
 
   <h3>The time intervals and the <code>-p</code> pattern</h3>
   <p>PSMC cuts time between 0 and a maximum T<sub>max</sub> (option <code>-t</code>, in units of 2N<sub>0</sub> generations) into n atomic intervals whose boundaries grow exponentially: fine near the present, coarse in the past. From the source (<code>core.c</code>):</p>
