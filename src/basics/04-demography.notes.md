@@ -13,3 +13,5 @@ Checked at 1100 and 420 px: no script errors, no horizontal overflow, all six bu
 Doubt: block 1 panels are small at 1100 (six across).
 
 GLM audit 2026-11-06: the panel called a growing population had 5,000 animals recently and 50,000 long ago, so it showed a decline. Fixed to 50,000 recently and 5,000 long ago. The audit had dropped this finding because its quote did not match; it was found on reading the dropped list.
+
+2026-11-29: standard terms as in the full lesson (owner): haplotype (defined in block 1), lineage, coalesce/coalescence, locus/loci (defined in block 4). gene copy/copy -> haplotype, stretch -> locus, meet/met -> coalesce/coalesced, line -> lineage, in text, buttons, captions and readouts. Toys unchanged; all six buttons clicked at 1366/420 px, no errors.
