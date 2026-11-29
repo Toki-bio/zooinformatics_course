@@ -797,3 +797,85 @@
   }
   coalZero();
 })();
+
+/* The whole scheme: five panels, one toy history with a bottleneck (counts computed from the history, not drawn by hand). */
+(function(){
+  'use strict';
+  /* periods (generations before today) and Ne in each; pieces meeting in each period from exp(-length/(2Ne)) */
+  var P = [{ lab: '0–2', a: 0, b: 2000, ne: 20000 }, { lab: '2–10', a: 2000, b: 10000, ne: 2000 }, { lab: '10–100', a: 10000, b: 100000, ne: 20000 }, { lab: '>100', a: 100000, b: Infinity, ne: 20000 }];
+  var left = 1000; P.forEach(function(p){ var stay = p.b === Infinity ? 0 : Math.exp(-(p.b - p.a) / (2 * p.ne)); p.start = left; p.met = Math.round(left * (1 - stay)); left -= p.met; });
+  if (typeof document === 'undefined') { if (typeof module !== 'undefined') module.exports.scheme = P; return; }
+  var host = document.getElementById('s01-sch'); if (!host) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(t, a, txt){ var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; }
+  function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#888'; }
+  /* 8 pieces: TMRCA in generations and length share; heterozygous sites drawn with density proportional to the TMRCA */
+  var PC = [{ t: 2500, l: 1.3 }, { t: 6000, l: 0.9 }, { t: 40000, l: 0.5 }, { t: 3500, l: 1.2 }, { t: 8000, l: 0.8 }, { t: 1200, l: 1.6 }, { t: 5000, l: 1.0 }, { t: 9000, l: 0.7 }];
+  var L = PC.reduce(function(s, p){ return s + p.l; }, 0);
+  var W = 200, H = 150, X0 = 8, X1 = 192, YM = 112, YF = 126;
+  function sx(f){ return X0 + (X1 - X0) * f; }
+  function cell(title, desc, aria){
+    var c = document.createElement('div'); c.className = 'cell';
+    var t = document.createElement('p'); t.className = 't'; t.textContent = title; c.appendChild(t);
+    var s = mk('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria }); c.appendChild(s);
+    var d = document.createElement('p'); d.className = 'd'; d.textContent = desc; c.appendChild(d);
+    host.appendChild(c); return s;
+  }
+  function copies(s, cuts){
+    s.appendChild(mk('rect', { x: X0, y: YM - 4, width: X1 - X0, height: 8, rx: 3, fill: css('--accent') }));
+    s.appendChild(mk('rect', { x: X0, y: YF - 4, width: X1 - X0, height: 8, rx: 3, fill: css('--het') }));
+    if (cuts) { var f = 0; PC.forEach(function(p, i){ f += p.l / L; if (i < PC.length - 1) s.appendChild(mk('line', { x1: sx(f), x2: sx(f), y1: YM - 10, y2: YF + 6, stroke: css('--fg'), 'stroke-width': 1.2, 'stroke-dasharray': '3 2' })); }); }
+  }
+  function draw(){
+    host.textContent = '';
+    var bad = css('--bad'), fg = css('--fg'), mut = css('--muted'), acc = css('--accent');
+    /* 1 */
+    var s1 = cell('1. One animal, two copies', 'Each chromosome is there twice: one copy from the mother, one from the father.', 'Two long bars: the two copies of one chromosome in one animal.');
+    copies(s1, false);
+    s1.appendChild(mk('text', { x: X0, y: YM - 10 }, 'copy from the mother'));
+    s1.appendChild(mk('text', { x: X0, y: YF + 18 }, 'copy from the father'));
+    /* 2 */
+    var s2 = cell('2. Recombination cut it into pieces', 'Each piece has its own common ancestor of the two copies, at its own time back (TMRCA): the higher the peak, the older the ancestor.', 'The two copies cut into 8 pieces; above each piece, two ancestor lines meet at a different height.');
+    copies(s2, true);
+    var f = 0, lmax = Math.log(50000), lmin = Math.log(800);
+    PC.forEach(function(p){
+      var a = sx(f), b = sx(f + p.l / L), m = (a + b) / 2, y = YM - 14 - (Math.log(p.t) - lmin) / (lmax - lmin) * 80;
+      s2.appendChild(mk('path', { d: 'M' + (a + 3) + ' ' + (YM - 8) + 'L' + m + ' ' + y + 'L' + (b - 3) + ' ' + (YM - 8), fill: 'none', stroke: fg, 'stroke-width': 1.2 }));
+      s2.appendChild(mk('circle', { cx: m, cy: y, r: 2.6, fill: bad }));
+      f += p.l / L;
+    });
+    s2.appendChild(mk('text', { x: X0, y: 12 }, '↑ older ancestor'));
+    /* 3 */
+    var s3 = cell('3. Differences date each piece', 'Where the two copies differ (heterozygous sites, red ticks) is the clock: many per base in a piece mean an old ancestor, few a recent one.', 'The 8 pieces with red ticks at heterozygous sites: dense in pieces with an old ancestor, sparse in recent ones.');
+    copies(s3, true);
+    f = 0;
+    PC.forEach(function(p, i){
+      var a = sx(f), b = sx(f + p.l / L), n = Math.max(0, Math.round(p.t * p.l / L * 0.004));
+      for (var k = 0; k < n; k++){ var x = a + (b - a) * (k + 0.5 + 0.3 * Math.sin(7 * i + 3 * k)) / n; s3.appendChild(mk('line', { x1: x, x2: x, y1: YM - 7, y2: YF + 7, stroke: bad, 'stroke-width': 1.4 })); }
+      s3.appendChild(mk('text', { x: (a + b) / 2, y: YM - 14, 'text-anchor': 'middle', fill: mut }, String(n)));
+      f += p.l / L;
+    });
+    s3.appendChild(mk('text', { x: X0, y: 40 }, 'red tick: the copies differ'));
+    s3.appendChild(mk('text', { x: X0, y: 54 }, 'number: ticks in the piece'));
+    /* 4 */
+    var s4 = cell('4. Count pieces by their time', 'Of 1,000 pieces, how many met in each period back from today. They pile up in the period when the population was small.', 'Bar chart: pieces of 1,000 that met in each of four periods; most met in the bottleneck period.');
+    var bx = 30, bw = 38, yB = 118, yT = 18, mx = Math.max.apply(null, P.map(function(p){ return p.met; }));
+    P.forEach(function(p, i){
+      var h = p.met / mx * (yB - yT), x = bx + i * (bw + 4);
+      s4.appendChild(mk('rect', { x: x, y: yB - h, width: bw, height: Math.max(h, 0.5), fill: i === 1 ? bad : acc }));
+      s4.appendChild(mk('text', { x: x + bw / 2, y: yB - h - 3, 'text-anchor': 'middle' }, String(p.met)));
+      s4.appendChild(mk('text', { x: x + bw / 2, y: yB + 11, 'text-anchor': 'middle', fill: mut }, p.lab));
+    });
+    s4.appendChild(mk('text', { x: W / 2, y: H - 4, 'text-anchor': 'middle' }, 'thousand generations ago'));
+    /* 5 */
+    var s5 = cell('5. Turn the counts into Ne', 'Meeting chance per generation is 1/(2Ne): many meetings in a period mean a small population then, few a large one.', 'Step chart of effective population size: 20,000, then 2,000 during the bottleneck, then 20,000 further back.');
+    var yv = function(ne){ return yB - Math.log10(ne / 500) / Math.log10(40000 / 500) * (yB - yT); }, d = '';
+    P.forEach(function(p, i){ var x = bx + i * (bw + 4); d += (i ? 'L' : 'M') + x + ' ' + yv(p.ne) + 'H' + (x + bw + 4); s5.appendChild(mk('text', { x: x + bw / 2, y: yB + 11, 'text-anchor': 'middle', fill: mut }, p.lab)); });
+    s5.appendChild(mk('path', { d: d, fill: 'none', stroke: acc, 'stroke-width': 2.4 }));
+    s5.appendChild(mk('line', { x1: bx, x2: bx + 4 * (bw + 4), y1: yB, y2: yB, stroke: mut }));
+    P.forEach(function(p, i){ if (i < 3) s5.appendChild(mk('text', { x: bx + i * (bw + 4) + bw / 2, y: yv(p.ne) - 5, 'text-anchor': 'middle', fill: i === 1 ? bad : fg }, (p.ne / 1000) + 'k')); });
+    s5.appendChild(mk('text', { x: 4, y: yT - 4 }, 'Ne'));
+    s5.appendChild(mk('text', { x: W / 2, y: H - 4, 'text-anchor': 'middle' }, 'thousand generations ago'));
+  }
+  draw();
+})();

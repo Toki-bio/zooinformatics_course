@@ -5,3 +5,9 @@
 #s01-wrap #s01-cz-kind{flex-wrap:wrap;max-width:100%}
 #s01-wrap #s01-cz-kind button{flex:0 0 auto}
 #s01-wrap .btn:disabled{opacity:.45;cursor:default}
+#s01-wrap .s01-sch{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin:.4em 0}
+#s01-wrap .s01-sch .cell{min-width:0;display:flex;flex-direction:column}
+#s01-wrap .s01-sch .t{font-weight:700;font-size:13.5px;margin:0 0 4px}
+#s01-wrap .s01-sch .d{font-size:12.5px;color:var(--muted);margin:4px 0 0;line-height:1.4}
+#s01-wrap .s01-sch svg{display:block;width:100%;height:auto}
+#s01-wrap .s01-sch svg text{font-size:10px}
