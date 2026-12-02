@@ -44,7 +44,10 @@
     <figcaption><b>How long 100 pairs waited, in two toy populations.</b> <span id="s01-cz-f3n"></span></figcaption>
   </figure>
   <p>The counting says what the formula says. If something has a chance of 1 in 10 each time, you wait 10 tries on average; at 1 in 40 you wait 40.</p>
-  <div class="formula">coalescence chance per generation = 1/(2N)<br>average wait = 2N generations</div>
+  <div class="formula tex">
+\text{coalescence chance per generation} = \dfrac{1}{2N}
+\text{average wait} = 2N \ \text{generations}
+</div>
   <p>So <b>lineages coalesce sooner in small populations</b>. With few parents to choose from, two lineages soon reach the same parent haplotype. Look too at the shape. In both panels the first bar is the tallest and the bars thin out to the right (with some ups and downs, because 100 pairs is a small count): most pairs wait less than the average, and a few wait far longer. So a single pair can be far from 2N, and only many pairs together give the average.</p>
 
   <h4>Step 4. More than two haplotypes: short tips, long deep branches</h4>
@@ -53,7 +56,11 @@
     <figcaption><b>An average tree of 6 haplotypes, drawn to scale.</b> Each band is the time spent with a given number of lineages still separate. Bottom band: 6 lineages, and any 2 of them can coalesce, which makes 15 possible pairs, so the first coalescence comes after only 2N/15 generations on average. Top band: the last 2 lineages are 1 pair, and wait 2N.</figcaption>
   </figure>
   <p>Every pair is a separate chance to coalesce. With 6 lineages there are 15 pairs, so a coalescence comes 15 times sooner than for one pair. Each coalescence turns two lineages into one, and the number of pairs falls quickly: 15, 10, 6, 3, 1. Coalescences therefore come fast near the present and slowly at the end.</p>
-  <div class="formula">n lineages make n(n − 1)/2 pairs<br>average wait with k lineages ≈ 2N ÷ [k(k − 1)/2]<br>average height of the tree ≈ 4N (1 − 1/n)</div>
+  <div class="formula tex">
+n \ \text{lineages make} \ \dfrac{n(n-1)}{2} \ \text{pairs}
+\text{average wait with } k \text{ lineages} \approx \dfrac{2N}{k(k-1)/2}
+\text{average height of the tree} \approx 4N\left(1-\dfrac{1}{n}\right)
+</div>
   <p>The tree has short tips and long deep branches. The last two lineages alone take 2N generations on average, while the whole tree stands 4N(1 − 1/n) high: that is more than half of the height, whatever the sample (for 6 haplotypes 60 %, for 50 haplotypes 51 %). Nordborg (2007) puts it the same way: the time with only two branches is "greater than half the expected total tree height". Adding more haplotypes mostly adds short twigs near the present. This is also why two haplotypes, the ones in one animal, already reach deep into the past.</p>
 
   <h4>Step 5. Mutations fall on the branches: differences measure time</h4>
@@ -139,7 +146,10 @@
                father's haplotype  ACGTTAGCATGACCTTAGACGTTAGG    0 differences
 old TMRCA      mother's haplotype  ACGT<span class="h">C</span>AGCATGACC<span class="h">G</span>TAGACGTTA<span class="h">C</span>G
                father's haplotype  ACGT<span class="h">T</span>AGCATGACC<span class="h">T</span>TAGACGTTA<span class="h">G</span>G    3 differences</div>
-  <div class="formula">heterozygosity of a locus ≈ 2 μ T       genome average (constant size) ≈ 2 μ × 2 N<sub>e</sub> = 4 N<sub>e</sub> μ = θ</div>
+  <div class="formula tex">
+\text{heterozygosity of a locus} \approx 2\mu T
+\text{genome average (constant size)} \approx 2\mu \times 2N_e = 4N_e\mu = \theta
+</div>
   <p>The right-hand formula is the average over all loci when the size never changed (mean TMRCA 2N<sub>e</sub>, step 3); it is written <span class="tip" title="θ (theta): the population-scaled mutation rate. For two haplotypes in one diploid it is the expected share of bases at which they differ, if the population size was constant.">θ</span>. Run backwards, one number already gives a size. Take a genome with 1.5 heterozygous <span class="tip" title="SNV, single-nucleotide variant (often called SNP): a position where one base differs. Here: a position where the two haplotypes of the animal carry different bases.">SNVs</span> per kb (0.0015 per base; a round example value). With an illustrative mutation rate of 5.4 × 10<sup>−9</sup> per base per generation, N<sub>e</sub> = 0.0015 / (4 × 5.4 × 10<sup>−9</sup>) ≈ 69,000; twice the heterozygosity gives twice the size. That is one long-term average, and it scales with the mutation rate you assume (<a href="#s04">s04</a>). Parts 4 and 5 get the history instead.</p>
 
   <h4>4. All loci together: how many coalesced in each period</h4>
@@ -148,7 +158,9 @@ old TMRCA      mother's haplotype  ACGT<span class="h">C</span>AGCATGACC<span cl
   <h4>5. From the counts to N<sub>e</sub> in each period</h4>
   <p>Step 3 gave the rule: in each generation, two lineages that are still separate coalesce with a chance of 1 in 2N<sub>e</sub>, where N<sub>e</sub> is the size at that time. So look at one period at a time and ask: of the loci that had not yet coalesced when the period began, what share coalesced during it?</p>
   <p>A worked example with round numbers. Say 200,000 loci have not yet coalesced 20,000 generations ago, and over the next 1,000 generations back 19,000 of them coalesce. That is about 1 in 10 over 1,000 generations, so about 1 in 10,000 per generation. If 1/(2N<sub>e</sub>) = 1/10,000, then N<sub>e</sub> = 5,000 in that period. Had only 1,000 of the 200,000 coalesced, the chance would be 1 in 200,000 per generation and N<sub>e</sub> = 100,000. <b>Many coalescences in a period mean a small population then; few coalescences mean a large one.</b> Exactly:</p>
-  <div class="formula">N<sub>e</sub> in a period ≈ (generations spent not yet coalesced in that period, summed over all loci) ÷ (2 × loci that coalesced in it)</div>
+  <div class="formula tex">
+N_e \text{ in a period} \approx \dfrac{\begin{gathered}\text{generations spent not yet coalesced}\\ \text{in that period, summed over all loci}\end{gathered}}{2 \times \text{loci that coalesced in it}}
+</div>
   <p>Doing this period after period, from today backwards, gives the curve of panel 5. Two consequences follow. A <span class="tip" title="Bottleneck: a period when the population was much smaller than before and after.">bottleneck</span> catches most loci that have not yet coalesced when it starts, so few are left to tell anything about the time before it. A large recent population leaves few recent coalescences, so the recent part of the curve rests on little data. The size measured this way is the <dfn>effective population size</dfn> N<sub>e</sub>: the size of an ideal population (random mating, every animal equally likely to be a parent) with the same coalescence chance. It is not a head count; Spence et al. (2018) define the size these methods infer as "the inverse coalescence rate for a pair of haplotypes".</p>
   <p>Real data hide one thing the scheme shows: <b>the edges of the loci are invisible</b>, and each locus holds only a few heterozygous sites, too few to date it alone. PSMC therefore never cuts the genome into loci: it weighs every possible TMRCA at every place at once and finds the sizes per period that best explain the pattern of heterozygous sites along the whole genome (how, in <a href="#s03-principle">s03</a>). Li &amp; Durbin (2011): the history can be read "by studying how the local density of heterozygous sites changes across the genome".</p>
   <section class="tool explain" aria-labelledby="s01-toy-h">

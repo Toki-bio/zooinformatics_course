@@ -69,7 +69,11 @@
     <li><b>Several phased diploids of one population.</b> All pairs of haplotypes (<code>-I 0,1,2,3</code>). More haplotypes give more resolution in recent time. The author does not think it "feasible to go beyond 16 haplotypes", and warns that with limited phasing "you will get problems in very recent times". Unphased animals can still be run, pairing only the two haplotypes inside each animal (<code>-I 0-1,2-3</code>).</li>
     <li><b>Two populations.</b> Three runs: within population 1, within population 2, and across (only pairs with one haplotype from each, plus <code>-s</code> to skip sites with ambiguous phase). <code>combineCrossCoal.py</code> merges them, and the <dfn>relative cross-coalescence rate</dfn> follows.</li>
   </ul>
-  <div class="formula">RCCR(t) = 2 λ<sub>01</sub>(t) / (λ<sub>00</sub>(t) + λ<sub>11</sub>(t))     ≈ 1: one population   → 0: fully separated</div>
+  <div class="formula tex">
+\mathrm{RCCR}(t) = \dfrac{2\lambda_{01}(t)}{\lambda_{00}(t) + \lambda_{11}(t)}
+\mathrm{RCCR} \approx 1: \ \text{one population}
+\mathrm{RCCR} \to 0: \ \text{fully separated}
+</div>
   <p>λ<sub>00</sub> and λ<sub>11</sub> are the coalescence rates within each population, λ<sub>01</sub> the rate across. The tutorial warns that even a sharp split comes out as a gradual "smear" around the true time, so the midpoint (0.5) is a summary, not the split date. MSMC-IM (Wang et al. 2020) fits an isolation-with-migration model (two populations that split and then keep exchanging migrants; <a href="#s07">s07</a>) to these three rates to estimate gene flow over time.</p>
   <div class="code"><button type="button">copy</button><pre><span class="c"># msmc-tools: one multihetsep file per chromosome (or contig). Each animal needs a VCF and a mask of</span>
 <span class="c"># the bases it was callable at (BED); an optional mappability mask (unique-mapping regions) applies to all animals.</span>

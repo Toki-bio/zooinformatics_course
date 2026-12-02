@@ -57,7 +57,10 @@ psmc_plot.pl -s 20 -u 5.4e-09 -g 1 -R AxB AxB.b20.psmc</pre></div>
 
   <h3>Bin size: the 100-bp default fails between species</h3>
   <p>A PSMC bin is "K" if it holds at least one difference. Within one genome at 0.2 % heterozygosity, about one 100-bp bin in five is K, and the model can see where loci with few or with many differences begin and end. Between two species the two haplotypes differ at, say, 2 % of sites; then almost every 100-bp bin holds a difference, the sequence becomes "KKKKKKK…", and PSMC has nothing left to read. If differences fall at random, the share of K bins is about</p>
-  <div class="formula">share of K bins ≈ 1 − e<sup>−d·b</sup>     d = differences per base, b = bin size</div>
+  <div class="formula tex">
+\text{share of K bins} \approx 1 - e^{-d\,b}
+d = \text{differences per base}, \quad b = \text{bin size}
+</div>
   <p>At d = 2 %: 86 % for 100-bp bins, 33 % for 20-bp bins, 18 % for 10-bp bins. Smaller bins keep the information, at the cost of a five to ten times longer input and run. The toy below prints this for the divergence it produces.</p>
 
   <h3>Reading the curve: simulations, not the eye</h3>
@@ -105,7 +108,11 @@ combineCrossCoal.py across.final.txt withinA.final.txt withinB.final.txt > AB.co
 
   <h3>3. BPP: many short loci, a Bayesian model</h3>
   <p>BPP does not walk along the genome. It takes thousands of short, separate alignments (loci), each with its own gene tree, and asks which species tree parameters explain them all: the split time τ and the population sizes θ, in units of mutations per site. It is a <span class="tip" title="Bayesian MCMC: the program wanders through parameter values, staying at each in proportion to prior × likelihood. The values visited form the posterior distribution: an estimate with a credible interval.">Bayesian MCMC</span> program, so you give <span class="tip" title="Prior: the range of values you consider plausible before seeing the data, as a probability distribution. The posterior combines it with the data.">priors</span> and get <span class="tip" title="Posterior: the distribution of parameter values after combining prior and data. Its 95 % HPD (highest posterior density) interval is the narrowest range holding 95 % of it.">posteriors</span>. The manual names four analyses by two switches; "A00" (<code>speciesdelimitation = 0</code>, <code>speciestree = 0</code>) estimates θ and τ on a fixed tree, which is what a two-species split needs.</p>
-  <div class="formula">θ = 4Nμ (μ per generation)     τ = T × μ (T and μ in the same time unit)     years = τ / μ<sub>per year</sub></div>
+  <div class="formula tex">
+\theta = 4N\mu \quad (\mu \text{ per generation})
+\tau = T \times \mu \quad (T \text{ and } \mu \text{ in the same time unit})
+\text{years} = \tau \,/\, \mu_{\text{per year}}
+</div>
   <p>One diploid per species is enough: unphased diploid sequences are written with <span class="tip" title="IUPAC ambiguity codes: one letter for two bases, e.g. R = A or G, Y = C or T. In an unphased diploid sequence an R at a site means the animal is A/G heterozygous there.">IUPAC codes</span> at heterozygous sites and declared unphased with <code>phase = 1</code> for that species; BPP then sums over the possible phases (manual: "phase"). Tiley et al. 2023 showed by simulation that divergence times and ancestral sizes can be estimated accurately "even when only a single diploid individual per species is sampled", provided gene flow is modelled when present.</p>
   <div class="code"><button type="button">copy</button><pre><span class="c"># loci.txt (phylip blocks; the name after ^ is the individual ID):</span>
 <span class="c">#   2 500</span>

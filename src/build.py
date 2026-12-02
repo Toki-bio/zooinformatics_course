@@ -106,10 +106,42 @@ def lesson_page(n):
     js = '\n'.join(f'/* ==== {s} ==== */\n' + opt(s + '.js').strip() for s in slugs)
     footer = ('<footer style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted)">\n'
               f'  <p>{cfg["footer"]}</p>\n</footer>')
+    if 'class="formula tex"' in sections:
+        sections = render_tex(sections)
+        links += KATEX_CSS_LINK
+        css += TEX_CSS
     head = links + '<style>' + style + '\n/* ---- section css ---- */\n' + css + '\n'
     body = ('\n\n<div class="wrap">\n\n' + header + '\n' + sections + '\n\n' + footer + '\n</div>\n\n<script>\n'
             + js + '\n' + COPY_JS + '\n</script>\n')
     return head, body
+
+
+# Formulas: <div class="formula tex"> holds TeX, one formula per line. src/tex.js renders them with
+# KaTeX at build time (npm install once); the page then needs only the KaTeX stylesheet, same version.
+KATEX_VERSION = '0.16.9'
+KATEX_CSS_LINK = (f'<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/{KATEX_VERSION}/katex.min.css" '
+                  'crossorigin="anonymous" referrerpolicy="no-referrer">\n')
+TEX_CSS = '''
+/* ---- formulas (KaTeX, rendered at build time) ---- */
+.formula.tex{font-family:inherit;font-size:inherit;background:none;border:0;padding:4px 0;white-space:normal;overflow-x:auto;overflow-y:hidden}
+.formula.tex .katex-display{margin:.55em 0}
+.formula.tex .katex{font-size:1.2em}
+@media (max-width:560px){.formula.tex .katex{font-size:1em}}
+'''
+
+
+def render_tex(html):
+    import subprocess
+    r = subprocess.run(['node', os.path.join(SRC, 'tex.js')], input=html.encode('utf-8'),
+                       capture_output=True, cwd=ROOT)
+    if r.returncode != 0:
+        sys.exit('tex.js failed:\n' + r.stderr.decode('utf-8', 'replace'))
+    sys.stderr.write(r.stderr.decode('utf-8', 'replace'))
+    out = r.stdout.decode('utf-8')
+    have = len(re.findall(r'class="formula tex"', html))
+    if len(re.findall(r'class="formula tex"', out)) != have:
+        sys.exit('tex.js: formula block count changed')
+    return out
 
 
 def build(n):

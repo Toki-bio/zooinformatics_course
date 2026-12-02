@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-02
+- Lesson 04: the 12 formula boxes are now typeset with KaTeX (fractions, subscripts, Greek letters) instead of plain monospace text; same formulas, long ones split into lines that fit a phone. Build: `src/tex.js` renders them at build time; other lessons unchanged.
+
 ## 2026-11-25
 - Lesson 02 section 03: how a mate-pair library is made (circle, junction), a toy that follows the junction through a read, mate pairs against paired-end reads, and why assemblers use them for distance only. Section 01: the notes on mate pairs and on 50-N runs corrected.
 

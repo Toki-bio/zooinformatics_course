@@ -11,7 +11,12 @@
     <dt><i>N</i><sub>0</sub></dt><dd>A reference <span class="tip" title="Effective population size: the size of an idealised population that would lose genetic diversity at the same rate as the real one. For a single-genome curve it is really the inverse of the coalescence rate (s01), and it is usually much smaller than the census count of animals.">effective population size</span> that is never known by itself. Every time and every size in the output is a multiple of it.</dd>
   </dl>
   <p>Li and Durbin (2011) and the PSMC README convert with a per-site, per-generation mutation rate μ and the bin size <i>s</i> (100 by default):</p>
-  <div class="formula">N<sub>0</sub> = θ<sub>0</sub> / (4 μ s)<br>generations ago T<sub>k</sub> = 2 N<sub>0</sub> t<sub>k</sub>        years ago = T<sub>k</sub> × g<br>N<sub>e</sub> in interval k = λ<sub>k</sub> N<sub>0</sub></div>
+  <div class="formula tex">
+N_0 = \dfrac{\theta_0}{4\mu s}
+\text{generations ago } T_k = 2N_0\, t_k
+\text{years ago} = T_k \times g
+N_e \text{ in interval } k = \lambda_k N_0
+</div>
   <p>Here <i>g</i> is the <dfn>generation time</dfn> in years: the average age of the parents when their offspring are born. Notice what the formulas imply. θ<sub>0</sub>, t<sub>k</sub> and λ<sub>k</sub> come from the genome and are fixed. μ sits in the denominator of <i>N</i><sub>0</sub>, and <i>N</i><sub>0</sub> multiplies both times and sizes; <i>g</i> multiplies only the times.</p>
 
   <details class="simple"><summary>Simple explanation with examples: from θ<sub>0</sub> to a number of mice</summary><div class="in">
@@ -74,7 +79,12 @@ double g to 2 years:   N0 = 37,037   → T = <span class="h">74,074 years</span>
     <li>With a <b>per-generation</b> μ, <i>g</i> moves only the time axis: years = generations × <i>g</i>. Population sizes do not depend on it.</li>
     <li>With a <b>per-year</b> rate, convert first: μ<sub>gen</sub> = μ<sub>yr</sub> × <i>g</i>. Then the years no longer depend on <i>g</i> (it cancels), but the population sizes do: a longer generation time gives a smaller N<sub>e</sub>.</li>
   </ul>
-  <div class="formula">per generation:  years = 2 N0 t g = θ0 t g / (2 μ_gen s)      Ne = λ θ0 / (4 μ_gen s)<br>per year:        years = θ0 t / (2 μ_yr s)                 Ne = λ θ0 / (4 μ_yr g s)</div>
+  <div class="formula tex">
+\mu \text{ per generation:} \quad \text{years} = 2N_0\, t\, g = \dfrac{\theta_0\, t\, g}{2\mu_{\text{gen}}\, s}
+\mu \text{ per generation:} \quad N_e = \dfrac{\lambda\, \theta_0}{4\mu_{\text{gen}}\, s}
+\mu \text{ per year:} \quad \text{years} = \dfrac{\theta_0\, t}{2\mu_{\text{yr}}\, s}
+\mu \text{ per year:} \quad N_e = \dfrac{\lambda\, \theta_0}{4\mu_{\text{yr}}\, g\, s}
+</div>
 
   <h3>Reporting the uncertainty</h3>
   <p>The bootstrap band from <a href="#s03">s03</a> shows how much the curve changes when you resample pieces of the genome. It says nothing about μ and <i>g</i>, which multiply every value at once. For a species without its own rate this second uncertainty is usually the larger one. Report it separately:</p>

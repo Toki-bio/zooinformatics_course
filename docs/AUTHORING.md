@@ -24,6 +24,10 @@ unverified or our inference.
 - Commands as `<div class="code"><button type="button">copy</button><pre>…</pre></div>`
   (the copy button is wired up by the build).
 - "In our projects" notes (`<div class="note">`) use only facts recorded in the lab's project logs.
+- Formulas as `<div class="formula tex">` with TeX inside, one formula per line (words in `\text{…}`).
+  `src/tex.js` draws them with KaTeX 0.16.9 at build time (run `npm install` once); the page loads
+  only the KaTeX stylesheet. Keep each line short enough for a 420 px phone: split long lines,
+  repeat the label ("PSMC:", "μ per year:") on each line. A TeX error stops the build.
 
 ## Section file contract
 

@@ -58,7 +58,13 @@
 
   <h3>How the numbers are scaled</h3>
   <p>The viewer applies the formulas of <a href="#s04">s04</a>, in the same way as the plotting scripts that come with the programs.</p>
-  <div class="formula">PSMC:  N<sub>0</sub> = θ<sub>0</sub> / (4 μ s)      years ago = 2 N<sub>0</sub> t<sub>k</sub> g      N<sub>e</sub> = λ<sub>k</sub> N<sub>0</sub><br>MSMC:  years ago = left_time_boundary × g / μ      N<sub>e</sub> = 1 / (2 μ λ)<br>cross-coalescence = 2 λ<sub>01</sub> / (λ<sub>00</sub> + λ<sub>11</sub>)</div>
+  <div class="formula tex">
+\text{PSMC:} \quad N_0 = \dfrac{\theta_0}{4\mu s}, \qquad N_e = \lambda_k N_0
+\text{PSMC:} \quad \text{years ago} = 2N_0\, t_k\, g
+\text{MSMC:} \quad \text{years ago} = \dfrac{g}{\mu} \times \texttt{left\_time\_boundary}
+\text{MSMC:} \quad N_e = \dfrac{1}{2\mu\lambda}
+\text{cross-coalescence} = \dfrac{2\lambda_{01}}{\lambda_{00} + \lambda_{11}}
+</div>
   <p>It differs from <code>psmc_plot.pl</code> in four ways, all of them choices of display:</p>
   <ul>
     <li>It draws the <b>last</b> iteration in the file. <code>psmc_plot.pl</code> draws iteration 20 unless you give <code>-n</code> (<a href="#s03">s03</a>). Type a number in "PSMC iteration" to pick another.</li>
