@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-02
+- Lesson 04 section 03: new toy "What one bin says, and what its neighbours add": click a bin and compare the age probabilities from that bin alone with those from the whole chromosome (forward-backward). Species A reads are now named CycloneSEQ, not ONT, in sections 02, 03, 05, 06, 07 and 08.
 - Lesson 04: the 12 formula boxes are now typeset with KaTeX (fractions, subscripts, Greek letters) instead of plain monospace text; same formulas, long ones split into lines that fit a phone. Build: `src/tex.js` renders them at build time; other lessons unchanged.
 
 ## 2026-11-25

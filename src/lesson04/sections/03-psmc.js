@@ -847,4 +847,127 @@
     });
   }
   psmcPrinciple();
+
+  /* ---- toy: what one bin says alone, and with its neighbours ---- */
+  function binToy(){
+    var host = el('s03-bin-fig'); if (!host) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    function E(tag, a, txt){ var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); if (txt != null) n.textContent = txt; return n; }
+    var C = function(v){ return 'var(' + v + ')'; };
+    var NE = 10000, MU = 2.5e-8, R = 1e-8, S = 100, NB = 20000, W = 200;   // 2-Mb chromosome pair, 100-bp bins
+    // 12 time intervals (generations), log-spaced; last one open
+    var B = [0, 300, 700, 1500, 3000, 6000, 10000, 15000, 22000, 32000, 50000, 80000, Infinity];
+    var K = B.length - 1, tk = [], pri = [], eK = [], q = [];
+    for (var k = 0; k < K; k++){
+      var a = B[k], b = B[k + 1];
+      tk.push(b === Infinity ? a + 2 * NE : a === 0 ? b / 2 : Math.sqrt(a * b));
+      pri.push(Math.exp(-a / (2 * NE)) - (b === Infinity ? 0 : Math.exp(-b / (2 * NE))));
+      eK.push(1 - Math.exp(-2 * MU * S * tk[k]));        // chance a bin is K at this age
+      q.push(Math.exp(-2 * R * S * tk[k]));              // chance of no recombination to the next bin
+    }
+    // after a recombination the new age is drawn in proportion to prior x (1 - q): old ages make shorter
+    // stretches, so this keeps the age of a random position at the constant-size prior
+    var rho = pri.map(function(p, k){ return p * (1 - q[k]); }), rs = rho.reduce(function(a, b){ return a + b; });
+    rho = rho.map(function(x){ return x / rs; });
+    function stateOf(t){ for (var k = 0; k < K; k++) if (t < B[k + 1]) return k; return K - 1; }
+    var seed = 7, rnd;
+    function mkRng(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    var age, obs, post, sel = 0, start = 0;
+    function simulate(){
+      rnd = mkRng(seed); age = new Float64Array(NB); obs = new Uint8Array(NB);
+      var i = 0;
+      while (i < NB){
+        var T = -2 * NE * (Math.log(1 - rnd()) + Math.log(1 - rnd()));   // age of this stretch (length-weighted: a random position then has the prior)
+        var len = Math.max(1, Math.round(-Math.log(1 - rnd()) / (2 * R * T * S)));   // its length in bins
+        var p = 1 - Math.exp(-2 * MU * S * T);
+        for (var j = 0; j < len && i < NB; j++, i++){ age[i] = T; obs[i] = rnd() < p ? 1 : 0; }
+      }
+      // forward-backward: stay in the state, or recombine and draw a new age from the prior
+      var f = new Float64Array(NB * K), bw = new Float64Array(NB * K), sc = new Float64Array(NB), x, s, k2;
+      function em(i, k){ return obs[i] ? eK[k] : 1 - eK[k]; }
+      for (k2 = 0, s = 0; k2 < K; k2++){ x = pri[k2] * em(0, k2); f[k2] = x; s += x; }
+      sc[0] = s; for (k2 = 0; k2 < K; k2++) f[k2] /= s;
+      for (i = 1; i < NB; i++){
+        var leave = 0; for (k2 = 0; k2 < K; k2++) leave += f[(i - 1) * K + k2] * (1 - q[k2]);
+        for (k2 = 0, s = 0; k2 < K; k2++){ x = em(i, k2) * (f[(i - 1) * K + k2] * q[k2] + rho[k2] * leave); f[i * K + k2] = x; s += x; }
+        sc[i] = s; for (k2 = 0; k2 < K; k2++) f[i * K + k2] /= s;
+      }
+      for (k2 = 0; k2 < K; k2++) bw[(NB - 1) * K + k2] = 1;
+      for (i = NB - 2; i >= 0; i--){
+        var back = 0; for (k2 = 0; k2 < K; k2++) back += rho[k2] * em(i + 1, k2) * bw[(i + 1) * K + k2];
+        for (k2 = 0; k2 < K; k2++) bw[i * K + k2] = (q[k2] * em(i + 1, k2) * bw[(i + 1) * K + k2] + (1 - q[k2]) * back) / sc[i + 1];
+      }
+      post = new Float64Array(NB * K);
+      for (i = 0; i < NB; i++){ for (k2 = 0, s = 0; k2 < K; k2++){ x = f[i * K + k2] * bw[i * K + k2]; post[i * K + k2] = x; s += x; } for (k2 = 0; k2 < K; k2++) post[i * K + k2] /= s; }
+    }
+    function aloneObs(o){ var v = [], s = 0; for (var k = 0; k < K; k++){ var x = pri[k] * (o ? eK[k] : 1 - eK[k]); v.push(x); s += x; } return v.map(function(x){ return x / s; }); }
+    function alone(i){ return aloneObs(obs[i]); }
+    function withAll(i){ var v = []; for (var k = 0; k < K; k++) v.push(post[i * K + k]); return v; }
+    function fmtG(t){ return t >= 1000 ? (t / 1000).toFixed(t >= 10000 ? 0 : 1) + 'k' : String(Math.round(t)); }
+    var lab = B.slice(0, K).map(function(a, k){ return B[k + 1] === Infinity ? '>' + fmtG(a) : fmtG(a) + '–' + fmtG(B[k + 1]); });
+
+    function draw(){
+      host.textContent = '';
+      var Wd = 900, svg = E('svg', { viewBox: '0 0 ' + Wd + ' 470', width: '100%', style: 'min-width:600px;display:block', role: 'img', 'aria-label': 'A window of 200 bins with their true ages, and two bar charts of the probability of each age for the selected bin' });
+      host.appendChild(svg);
+      // window: true age (log scale) above, K/T bins below
+      var X0 = 70, X1 = Wd - 20, bw = (X1 - X0) / W, Y0 = 20, Y1 = 120;
+      function ya(t){ var l = Math.log10(Math.min(Math.max(t, 100), 2e5)); return Y1 - (l - 2) / (Math.log10(2e5) - 2) * (Y1 - Y0); }
+      [100, 1000, 10000, 100000].forEach(function(t){
+        svg.appendChild(E('line', { x1: X0, x2: X1, y1: ya(t), y2: ya(t), stroke: C('--line'), 'stroke-width': 1 }));
+        svg.appendChild(E('text', { x: X0 - 6, y: ya(t) + 4, 'text-anchor': 'end', 'font-size': 11, fill: C('--muted') }, fmtG(t)));
+      });
+      svg.appendChild(E('text', { x: X0, y: 12, 'font-size': 12, fill: C('--muted') }, 'true age of each bin (generations; the program never sees this line)'));
+      var d = '';
+      for (var j = 0; j < W; j++){ var i = start + j, y = ya(age[i]); d += (j ? 'L' : 'M') + (X0 + j * bw).toFixed(1) + ' ' + y.toFixed(1) + 'L' + (X0 + (j + 1) * bw).toFixed(1) + ' ' + y.toFixed(1); }
+      svg.appendChild(E('path', { d: d, fill: 'none', stroke: C('--accent'), 'stroke-width': 2 }));
+      var YB = 140, HB = 26;
+      svg.appendChild(E('text', { x: X0 - 6, y: YB + 18, 'text-anchor': 'end', 'font-size': 11, fill: C('--muted') }, 'bins'));
+      for (j = 0; j < W; j++){
+        i = start + j;
+        var r = E('rect', { x: (X0 + j * bw).toFixed(1), y: YB, width: Math.max(bw - 0.6, 0.8).toFixed(1), height: HB, fill: obs[i] ? C('--het') : C('--panel'), stroke: i === sel ? C('--bad') : 'none', 'stroke-width': 2, style: 'cursor:pointer' });
+        (function(ii){ r.addEventListener('click', function(){ sel = ii; draw(); }); })(i);
+        svg.appendChild(r);
+      }
+      var sx = X0 + (sel - start + 0.5) * bw;
+      svg.appendChild(E('line', { x1: sx, x2: sx, y1: Y0, y2: YB + HB + 6, stroke: C('--bad'), 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }));
+      svg.appendChild(E('text', { x: X0, y: YB + HB + 18, 'font-size': 11, fill: C('--muted') }, 'coloured = K (at least one heterozygous site in 100 bp); pale = T. Bins ' + (start + 1).toLocaleString('en-US') + '–' + (start + W).toLocaleString('en-US') + ' of 20,000. Click a bin.'));
+      // two bar charts
+      var tr = stateOf(age[sel]);
+      [[alone(sel), 'From this bin alone (' + (obs[sel] ? 'K' : 'T') + ')', 70], [withAll(sel), 'From this bin and all its neighbours', 490]].forEach(function(pn){
+        var v = pn[0], px = pn[2], pw = 340, py0 = 225, py1 = 405, bwid = pw / K;
+        svg.appendChild(E('text', { x: px, y: py0 - 12, 'font-size': 13, 'font-weight': 600, fill: C('--fg') }, pn[1]));
+        svg.appendChild(E('line', { x1: px, x2: px + pw, y1: py1, y2: py1, stroke: C('--muted') }));
+        [0, 0.5, 1].forEach(function(p){ var y = py1 - p * (py1 - py0); svg.appendChild(E('text', { x: px - 5, y: y + 4, 'text-anchor': 'end', 'font-size': 10, fill: C('--muted') }, p.toFixed(1))); });
+        v.forEach(function(p, k){
+          svg.appendChild(E('rect', { x: px + k * bwid + 2, y: py1 - p * (py1 - py0), width: bwid - 4, height: Math.max(p * (py1 - py0), 0.5), fill: k === tr ? C('--accent') : C('--het'), opacity: k === tr ? 1 : 0.75 }));
+          var t = E('text', { x: px + (k + 0.5) * bwid, y: py1 + 12, 'font-size': 9.5, fill: C('--muted'), 'text-anchor': 'end', transform: 'rotate(-40 ' + (px + (k + 0.5) * bwid) + ' ' + (py1 + 12) + ')' }, lab[k]);
+          svg.appendChild(t);
+        });
+      });
+      svg.appendChild(E('text', { x: Wd / 2, y: 462, 'text-anchor': 'middle', 'font-size': 11, fill: C('--muted') }, 'age interval (generations); the dark bar is the true interval of the selected bin'));
+      // readout
+      var A = alone(sel), P = withAll(sel);
+      function best(v){ var m = 0; for (var k = 1; k < K; k++) if (v[k] > v[m]) m = k; return m; }
+      function near(){ var n = 0; for (var i = 0; i < NB; i++) if (Math.abs(best(withAll(i)) - stateOf(age[i])) <= 1) n++; return n; }
+      var nk = 0, hitA = 0, hitP = 0, bA = [best(aloneObs(0)), best(aloneObs(1))];
+      for (i = 0; i < NB; i++){ nk += obs[i]; var ts = stateOf(age[i]); if (bA[obs[i] ? 1 : 0] === ts) hitA++; if (best(withAll(i)) === ts) hitP++; }
+      var o = el('s03-bin-out'); o.textContent = '';
+      [['Share of K bins on this chromosome', (100 * nk / NB).toFixed(1) + ' %', 'about 1 bin in ' + Math.round(NB / nk)],
+       ['Selected bin', (obs[sel] ? 'K' : 'T') + ', true age ' + Math.round(age[sel]).toLocaleString('en-US') + ' gen.', 'interval ' + lab[tr]],
+       ['Alone: probability of the true interval', A[tr].toFixed(2), 'the prior alone gives ' + pri[tr].toFixed(2)],
+       ['With neighbours: probability of the true interval', P[tr].toFixed(2), 'most likely interval ' + lab[best(P)]],
+       ['All 20,000 bins: most likely interval = true one', 'alone ' + Math.round(100 * hitA / NB) + ' %, with neighbours ' + Math.round(100 * hitP / NB) + ' %', 'and with neighbours it is the true or the next interval in ' + Math.round(100 * near() / NB) + ' %']].forEach(function(c){
+        var dv = document.createElement('div'); dv.textContent = c[0]; var bb = document.createElement('b'); bb.textContent = c[1]; dv.appendChild(bb);
+        var sm = document.createElement('span'); sm.textContent = c[2]; sm.style.color = 'var(--muted)'; dv.appendChild(sm); o.appendChild(dv);
+      });
+    }
+    var z = el('s03-bin-z');
+    function setStart(){ start = Math.round(+z.value) * 100; if (sel < start || sel >= start + W) sel = start + W / 2; el('s03-bin-z-o').textContent = (start * S / 1e6).toFixed(2) + ' Mb'; draw(); }
+    z.addEventListener('input', setStart);
+    el('s03-bin-k').addEventListener('click', function(){ for (var i = sel + 1; i < NB; i++) if (obs[i]){ sel = i; break; } if (sel >= start + W || sel < start){ start = Math.min(Math.floor(sel / 100) * 100, NB - W); z.value = start / 100; el('s03-bin-z-o').textContent = (start * S / 1e6).toFixed(2) + ' Mb'; } draw(); });
+    el('s03-bin-new').addEventListener('click', function(){ seed = (seed * 1103515245 + 12345) & 0x7fffffff; simulate(); draw(); });
+    simulate(); sel = W / 2; setStart();
+  }
+  binToy();
 })();

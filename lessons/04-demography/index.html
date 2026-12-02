@@ -598,7 +598,7 @@ fq2psmcfa diploid.fa > diploid.psmcfa</pre></div>
   </ul>
 
   <div class="note"><b>In our projects</b>
-    <p>Species A, one male: ONT reads at a depth of a few tens ×, called with Clair3 (model <code>r1041_e82_400bps_sup_v500</code>) on its own assembly. Mask: MAPQ ≥ 10 and depth from about 0.5 to 1.8 times the mean, closer to Li &amp; Durbin's "half" than to the README's "third". Most of the assembly stayed callable; mitochondrion-like contigs and the half-depth contigs (the X and Y; most of their alignments fall on the X of the relative's chromosome-level assembly) were excluded. Heterozygous sites: <span class="tip" title="PASS: the caller's own FILTER column says the call passed its quality tests.">PASS</span> SNVs with allele fraction 0.3 to 0.7; PASS only, without the allele-fraction filter, gave slightly more <code>K</code> bins. The X control: after an allele-fraction filter of 0.35 to 0.65, the heterozygous sites left on the X were about 1 % of the autosomal rate. Hard quality filters changed the heterozygous-site density about seven-fold, so they were not used.</p>
+    <p>Species A, one male: CycloneSEQ long reads (a nanopore platform, not Oxford Nanopore) at a depth of a few tens ×, called with Clair3 on its own assembly. Clair3 has no CycloneSEQ model, so its Oxford Nanopore model <code>r1041_e82_400bps_sup_v500</code> was used; how well it fits these reads was not tested. Mask: MAPQ ≥ 10 and depth from about 0.5 to 1.8 times the mean, closer to Li &amp; Durbin's "half" than to the README's "third". Most of the assembly stayed callable; mitochondrion-like contigs and the half-depth contigs (the X and Y; most of their alignments fall on the X of the relative's chromosome-level assembly) were excluded. Heterozygous sites: <span class="tip" title="PASS: the caller's own FILTER column says the call passed its quality tests.">PASS</span> SNVs with allele fraction 0.3 to 0.7; PASS only, without the allele-fraction filter, gave slightly more <code>K</code> bins. The X control: after an allele-fraction filter of 0.35 to 0.65, the heterozygous sites left on the X were about 1 % of the autosomal rate. Hard quality filters changed the heterozygous-site density about seven-fold, so they were not used.</p>
     <p>The relative (public PacBio HiFi data at a somewhat lower depth; the archive lists the library as whole-genome amplified, which is a caveat for heterozygous calls): Clair3 HiFi model, MAPQ ≥ 10, depth about 0.5 to 1.8 times the median, the same bins. The two call sets gave different curves: PASS-only gave about twice the population size of the allele-fraction set some tens of thousands of years ago. Differences between its two assembled haplotypes agreed with the read-based heterozygosity to within about 5 % (<span class="tip" title="Spearman correlation: a measure from -1 to 1 of how well two rankings agree (1 = same order); here, whether windows with more read-based hets also have more assembly-based differences.">Spearman</span> correlation close to 1 over 1-Mb windows), a check that the read calls are sound. One large read file of this species had exactly the right size but failed md5 and <code>gzip -t</code>; a second download was fine.</p>
   </div>
 
@@ -636,6 +636,19 @@ fq2psmcfa diploid.fa > diploid.psmcfa</pre></div>
   <h4>5. Why it is a hidden Markov model</h4>
   <p>A <dfn>hidden Markov model</dfn> (HMM) walks along a sequence in which something real cannot be seen. <b>Hidden</b>: each bin has a TMRCA, but only <code>K</code> or <code>T</code> is visible. <b>Markov</b>: along the chromosome, the TMRCA of the next bin depends only on that of the current one (an approximation of how recombination builds chromosomes). In Li &amp; Durbin's words, "the hidden states are discretized TMRCA and the transitions represent ancestral recombination events". The hidden states are time intervals (64 with the usual setting).</p>
   <p>The gain is that the unknown edges stop being a problem. The program never decides where they are. For every bin it computes the probability of each time interval, using the whole sequence on both sides of the bin (the <span class="tip" title="Forward-backward algorithm: one pass along the sequence from the left and one from the right, which together give the probability of each hidden state at each position given all the data.">forward-backward algorithm</span>), and adds up all possible placements of the edges, each weighted by its probability. A bin with too little information of its own borrows it from its neighbours.</p>
+
+  <section class="tool explain" aria-labelledby="s03-bin-h">
+    <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s03-bin-h">What one bin says, and what its neighbours add</h3></div>
+    <p class="tool-note">A 2-Mb chromosome pair is simulated with a constant N<sub>e</sub> of 10,000, μ = 2.5 × 10<sup>−8</sup> and r = 1 × 10<sup>−8</sup> per base per generation: stretches of random age and length, each bin <code>K</code> or <code>T</code> by chance according to its age. Then the page forgets the ages and asks, for the bin you click, how probable each age interval is: once from that bin alone, once from the whole chromosome with a small hidden Markov model. Simplification: after a recombination the new age is drawn afresh, independently of the old one (weighted so that every position keeps the constant-size age distribution), not with PSMC's exact transition.</p>
+    <div class="controls" role="group" aria-label="Move along the chromosome">
+      <label for="s03-bin-z">Window starts at <output id="s03-bin-z-o">0.90 Mb</output><input type="range" id="s03-bin-z" min="0" max="198" step="1" value="90"></label>
+      <button type="button" class="btn" id="s03-bin-k" style="align-self:center">next K bin</button>
+      <button type="button" class="btn" id="s03-bin-new" style="align-self:center">new chromosome</button>
+    </div>
+    <div class="svgbox" id="s03-bin-fig"></div>
+    <div class="readout" id="s03-bin-out"></div>
+    <p class="tool-note"><b>What to notice.</b> (1) About one bin in ten is <code>K</code>. A bin is only <code>K</code> or <code>T</code>: one heterozygous site or five, it is the same <code>K</code>, so no bin can have "many hets". (2) Click a <code>T</code> bin: the left bars hardly differ from the prior. A <code>T</code> bin alone says almost nothing about its age. (3) Click a <code>K</code> bin: the left bars move towards older ages but still spread over a tenfold range of ages. One bin cannot be called "old" or "young". (4) The right bars are narrower and, in most bins, sit on the true interval or the next one (the last readout counts this over all 20,000 bins): the age is read from how densely <code>K</code> bins lie over many kilobases around the bin. Even with all neighbours a single position is dated only roughly; PSMC never needs more than that, because it adds these probabilities up over the whole genome. (5) Find a place where the true age jumps: near the jump the right bars spread over both ages. The edge is not found; both possibilities are kept with their probabilities.</p>
+  </section>
 
   <h4>6. Fitting: N<sub>e</sub> is the guess being tested</h4>
   <p>N<sub>e</sub> is not calculated from dated loci at the end. It is among the unknowns the program adjusts: the scaled mutation rate θ<sub>0</sub>, the scaled recombination rate ρ<sub>0</sub> (estimated from the data, not taken from a genetic map) and the relative population size λ<sub>k</sub> in the time intervals. It starts from a guess and repeats two steps (the <span class="tip" title="Expectation-maximisation: alternate between (E) computing, for the current parameters, how probable each hidden state is at each bin, and (M) choosing new parameters that best explain those expected states. Each round can only improve the likelihood.">EM algorithm</span>):</p>
@@ -814,7 +827,7 @@ utils/psmc_plot.pl -u 5.4e-9 -g 1 -x 1000 -n 25 -R -p combined combined.psmc
   </ul>
 
   <div class="note"><b>In our projects</b>
-    <p>Species A, one male, ONT reads at a depth of a few tens ×, autosomal contigs only; <code>psmc -N25 -t15 -r5 -p "4+25*2+4+6"</code>, 20 bootstraps; scaled with μ = 5.4 × 10<sup>-9</sup> per generation and one year per generation, which are placeholders not verified for this species. The present-day N<sub>0</sub> was about half the long-term N<sub>e</sub> computed from the same genome's average heterozygosity (<a href="#s01">s01</a>). This is not a contradiction: N<sub>0</sub> is only PSMC's reference size for the most recent time interval, the unit in which the curve is drawn, while the value from heterozygosity is a long-term average over the whole history the genome remembers, older and larger periods included.</p>
+    <p>Species A, one male, CycloneSEQ long reads at a depth of a few tens ×, autosomal contigs only; <code>psmc -N25 -t15 -r5 -p "4+25*2+4+6"</code>, 20 bootstraps; scaled with μ = 5.4 × 10<sup>-9</sup> per generation and one year per generation, which are placeholders not verified for this species. The present-day N<sub>0</sub> was about half the long-term N<sub>e</sub> computed from the same genome's average heterozygosity (<a href="#s01">s01</a>). This is not a contradiction: N<sub>0</sub> is only PSMC's reference size for the most recent time interval, the unit in which the curve is drawn, while the value from heterozygosity is a long-term average over the whole history the genome remembers, older and larger periods included.</p>
     <p>The shape, described in words: a long plateau in the distant past, a decline to less than half of it, a short bump, and a collapse to a small fraction of the plateau in the most recent intervals. The bootstrap lines are tight in the old part and spread in the recent part.</p>
     <p>A second test showed why the recent part needs more than bootstraps. On a test subset of the genome, six call sets (all reads or either of two independent halves of the reads, each with two different filters) gave curves that coincide over the old part of the history, scatter in the middle, and diverge wildly in the youngest intervals. Old is reproducible; recent depends on the call set.</p>
     <p>The relative (public HiFi assembly, same settings) gives a different shape: a large peak about twice the height of species A's old plateau, with a deep low point further back in time, against the flatter species A curve with its recent collapse. Whether such differences reflect numbers or connectivity is the question of <a href="#s05">s05</a> to <a href="#s07">s07</a>.</p>
@@ -1114,7 +1127,7 @@ fsc28 -t model.tpl -e model.est -d -M -n 100000 -L 40 -c 8 -q</pre></div>
   </section>
 
   <div class="note"><b>In our projects</b>
-    <p>Species A (one male, ONT) and the relative (one male, HiFi): one genome each, so only the single-genome methods were possible. All runs used the placeholder scaling μ = 5.4 × 10<sup>−9</sup> per generation and g = 1 year (<a href="#s04">s04</a>), so any years are illustrative.</p>
+    <p>Species A (one male, CycloneSEQ long reads) and the relative (one male, HiFi): one genome each, so only the single-genome methods were possible. All runs used the placeholder scaling μ = 5.4 × 10<sup>−9</sup> per generation and g = 1 year (<a href="#s04">s04</a>), so any years are illustrative.</p>
     <p>On species A, PSMC, MSMC2 and SMC++ agreed on the old plateau and differed in the recent part. MSMC2 reproduced the PSMC shape, including the low point and the bump after it, so the shape is not an artefact of PSMC's time intervals; but it reads the same two haplotypes. SMC++ put the recent part higher; its "staircase" was just the default piecewise model, and the pchip spline with 20 knots smoothed it. Our trap: <code>vcf2smc</code> needs the sample name exactly as in the VCF header. The relative gave the same picture with both SMC methods (MSMC2 reproduced its large peak and the low point before it). The MSMC2 binary was not in the <span class="tip" title="conda: a package manager that installs bioinformatics programs from channels such as bioconda.">conda</span> package channel we used; it came with another environment.</p>
     <p>cobraa: a structured model fitted better than the panmictic one on both genomes (the gain in log-likelihood per Mb was several times larger in the relative than in species A). Simulations <b>without any structure</b> but with heterozygosity varying along the genome as in the real data (a random factor per 500 kb drawn from a <span class="tip" title="A distribution whose logarithm is normal: most values near 1, some several times higher or lower. sigma = 0.4 is the standard deviation of the logarithm.">lognormal</span> distribution, σ = 0.4) gained as much as the larger of the two real gains. The structure test was therefore not informative for these genomes. Heavy repeat masks (roughly half of the genome) removed the structure signal, and a random mask of the same size did the same: the loss came from less data, not from repeats.</p>
   </div>
@@ -1254,7 +1267,7 @@ with open("sim.psmcfa", "w") as out:
   <p>Five PSMC studies masked ROH or identity-by-descent (IBD) tracts and ran PSMC again: the Chinese wolf, 38 bird species, the collared flycatcher (<i>Ficedula albicollis</i>), the puma (<i>Puma concolor</i>) and two sea ducks. In every one the curve did not change, though inbreeding was mild in at least the wolf and the ducks. The only published SMC++ case is the Atlantic cod (<i>Gadus morhua</i>; Árnason et al. 2023), where default SMC++ showed a recent "crash" on some chromosomes that the authors attribute to ROH, not to history. We found no published test that compares masked and unmasked MSMC2 curves. So "masking flattens SMC++ but not PSMC or MSMC2", as in our genomes (below), fits these sources but has not itself been tested in a published study (catalogue with quotes: <a href="https://github.com/Toki-bio/knowlege/blob/main/population-genetics/psmc-msmc-tests.md">published tests of PSMC, MSMC2 and SMC++</a>).</p>
 
   <div class="note"><b>In our projects</b>
-    <p>Species A (our ONT genome, one male) and the relative (public HiFi assembly, somewhat lower depth), both scaled with the placeholder μ = 5.4 × 10<sup>-9</sup> per generation and one year per generation.</p>
+    <p>Species A (our CycloneSEQ long-read genome, one male) and the relative (public HiFi assembly, somewhat lower depth), both scaled with the placeholder μ = 5.4 × 10<sup>-9</sup> per generation and one year per generation.</p>
     <p><b>Reads and calls.</b> Two disjoint halves of the species A reads (each with half the depth, on a test subset of the genome) gave nearly identical curves for the old part of the history; the full call set agreed with them only further back. In a figure of six call sets on the same subset (the full set and both halves, each PASS-only and allele-fraction filtered), all six coincided over the old part and disagreed in the youngest intervals. Over the whole genome, PASS-only calls and the allele-fraction 0.3–0.7 set agreed in the old part; for the relative, PASS-only gave about twice the N<sub>e</sub> in the middle part: the recent and middle parts depend on the filter. False hets: on the male's X, about 1 % of the autosomal het rate remained after the allele-fraction filter, and Ts/Tv of the PASS hets was clearly below the 2.0–2.2 expected. The densest 100-bp bins (21 or more hets) were tandem-repeat alleles called as strings of SNVs (well under 1 % of the hets in both genomes).</p>
     <p><b>Patterns.</b> Splitting the first window left the species A curve unchanged except in the youngest intervals, including its recent low point and the bump before it; only the youngest interval ran away to values in the millions, i.e. it is not constrained. In the relative the default and split patterns agreed in shape beyond the youngest intervals (the peak height differed by about 15 %) and disagreed in the youngest ones. We do not interpret the most recent part of either curve.</p>
     <p><b>ROH masks.</b> Masking runs of homozygosity of at least 100 kb (or 500 kb) hardly moved PSMC: species A kept its recent low point and its bump, and the relative's peak changed by a few percent at most. MSMC2 behaved similarly. SMC++ did not: its most recent species A value rose about five-fold with ROH masked, and the relative's peak fell by about a third.</p>
@@ -1452,8 +1465,8 @@ gimble optimize -z analysis.z -l IM_BA_opt -d tally/blocks_kmax2 -m IM_BA -r A -
   </ul>
 
   <div class="note"><b>In our projects</b>
-    <p>One male of species A (ONT, our assembly) and the public chromosome-level assembly of the relative (HiFi). All times use the placeholder rate μ = 5.4 × 10<sup>−9</sup> per generation and 1 year per generation (see <a href="#s04">s04</a>); they are illustrative, not dates, and are compared here only with each other.</p>
-    <p><b>hPSMC.</b> The species A ONT reads were mapped to the relative's assembly, turned into one haploid sequence with <code>samtools consensus -A -X r10.4_sup</code> (heterozygous IUPAC codes resolved by a seeded random choice), and paired with the relative's reference; mask <span class="tip" title="Mapping quality of the reads: the aligner's confidence that a read belongs here (lesson 3, s09).">MAPQ</span> ≥ 20 and the depth bounds of <a href="#s02">s02</a>. The two differed at about 2 % of the callable bases. With 100-bp bins more than four in five bins were K and the curve was flat; 20-bp bins gave about a third K, 10-bp about a fifth. Reading the split from where the 20-bp curve rises gave a broad range; our <span class="tip" title="msprime: a Python coalescent simulator; it generates the genomes a given history would produce, which can then be run through the same PSMC.">msprime</span> calibration (no gene flow, ancestral N<sub>e</sub> from the plateau) matched the times at which the curve reaches 3 × and 10 × the ancestral N<sub>e</sub> to a true split clearly younger than the eye reading. A second grid with a larger ancestral size has no recorded result yet. Masking the <span class="tip" title="Runs of homozygosity: long stretches where the two haplotypes of one animal are identical (lesson 3, s09).">ROH</span> of either species did not move the curve; masking the union of both (a third of the bins) made its rise about 15 % younger, and so did a random mask of the same size: the shift was loss of data, not ROH. In msprime the standard coalescent with recombination (<code>hudson</code> model) with haploid samples was about 17 times faster than the approximate <code>smc_prime</code> model.</p>
+    <p>One male of species A (CycloneSEQ long reads, our assembly) and the public chromosome-level assembly of the relative (HiFi). All times use the placeholder rate μ = 5.4 × 10<sup>−9</sup> per generation and 1 year per generation (see <a href="#s04">s04</a>); they are illustrative, not dates, and are compared here only with each other.</p>
+    <p><b>hPSMC.</b> The species A CycloneSEQ reads were mapped to the relative's assembly, turned into one haploid sequence with <code>samtools consensus -A -X r10.4_sup</code> (an Oxford Nanopore preset; samtools has none for CycloneSEQ) (heterozygous IUPAC codes resolved by a seeded random choice), and paired with the relative's reference; mask <span class="tip" title="Mapping quality of the reads: the aligner's confidence that a read belongs here (lesson 3, s09).">MAPQ</span> ≥ 20 and the depth bounds of <a href="#s02">s02</a>. The two differed at about 2 % of the callable bases. With 100-bp bins more than four in five bins were K and the curve was flat; 20-bp bins gave about a third K, 10-bp about a fifth. Reading the split from where the 20-bp curve rises gave a broad range; our <span class="tip" title="msprime: a Python coalescent simulator; it generates the genomes a given history would produce, which can then be run through the same PSMC.">msprime</span> calibration (no gene flow, ancestral N<sub>e</sub> from the plateau) matched the times at which the curve reaches 3 × and 10 × the ancestral N<sub>e</sub> to a true split clearly younger than the eye reading. A second grid with a larger ancestral size has no recorded result yet. Masking the <span class="tip" title="Runs of homozygosity: long stretches where the two haplotypes of one animal are identical (lesson 3, s09).">ROH</span> of either species did not move the curve; masking the union of both (a third of the bins) made its rise about 15 % younger, and so did a random mask of the same size: the shift was loss of data, not ROH. In msprime the standard coalescent with recombination (<code>hudson</code> model) with haploid samples was about 17 times faster than the approximate <code>smc_prime</code> model.</p>
     <p><b>BPP 4.8.7.</b> 4,000 loci of 500 bp, one unphased diploid per species (<code>phase = 1 1</code>). MSC: τ had a narrow 95 % HPD (a few percent either side), and four longer runs gave a value within about 5 % of it. θ of the relative was about 1.4 times that of species A, and the ancestral θ was larger than both (about 2.5 to 4 times). MSC-M put a migration rate (<i>w</i> = <i>m</i>/μ) clearly above zero from the relative into species A and one consistent with zero in the other direction, but with an effective sample size of only a few hundred at most per run. With loci in ROH removed or a random subset of loci the rate fell by up to about a third, and loci inside ROH alone gave about twice the full-data value, while τ stayed within a few percent in every subset. Our verdict: the split time is stable, the gene-flow call is fragile, and the no-gene-flow simulation control has not been run.</p>
     <p><b>gIMble</b> is installed but has not been run on these genomes.</p>
     <div class="tbl"><table style="min-width:520px">
@@ -1677,7 +1690,7 @@ grep '^MM' sample.psmc | head -3</pre></div>
     <ul class="s08-flags" id="s08-flags" aria-live="polite"></ul>
   </section>
 
-  <div class="note"><b>In our projects.</b> The species A-like example in the builder follows what our project log records, with depth and callable length rounded to toy values: ONT reads, Clair3 with model <code>r1041_e82_400bps_sup_v500</code>, heterozygous SNVs kept at PASS and allele fraction 0.3–0.7, a mask of MAPQ ≥ 10 and depth bounds of about half to twice the mean, the half-depth X-class contigs excluded, 100-bp bins, PSMC 0.6.5-r67 with <code>-N25 -t15 -r5 -p "4+25*2+4+6"</code>, 20 bootstraps and both split-first-window reruns. μ = 5.4×10⁻⁹ and g = 1 year are <b>placeholders</b>, not values established for this species; changing μ to 7.86×10⁻⁹ moves every time and size by a factor of 1.46 (<a href="#s04">s04</a>). The curve is reproducible across call sets and read halves for the old part only; the most recent intervals are not interpretable. The fields the builder still flags in this preset (the exact Clair3 version, the mapper, the plotted iteration, the bootstrap segment size) are ones the log we quote does not give, and the R10.4.1 chemistry is inferred, not confirmed by the provider. That is the point: write these down while you run the analysis, not when you write the paper. Our own figure rule: a title inside every image, a colour legend above the plot, and the same colour for each species in every figure (species A grey, the relative teal).</div>
+  <div class="note"><b>In our projects.</b> The species A-like example in the builder follows what our project log records, with depth and callable length rounded to toy values: CycloneSEQ long reads, Clair3 with the Oxford Nanopore model <code>r1041_e82_400bps_sup_v500</code> (no CycloneSEQ model exists), heterozygous SNVs kept at PASS and allele fraction 0.3–0.7, a mask of MAPQ ≥ 10 and depth bounds of about half to twice the mean, the half-depth X-class contigs excluded, 100-bp bins, PSMC 0.6.5-r67 with <code>-N25 -t15 -r5 -p "4+25*2+4+6"</code>, 20 bootstraps and both split-first-window reruns. μ = 5.4×10⁻⁹ and g = 1 year are <b>placeholders</b>, not values established for this species; changing μ to 7.86×10⁻⁹ moves every time and size by a factor of 1.46 (<a href="#s04">s04</a>). The curve is reproducible across call sets and read halves for the old part only; the most recent intervals are not interpretable. The fields the builder still flags in this preset (the exact Clair3 version, the mapper, the plotted iteration, the bootstrap segment size) are ones the log we quote does not give, and the R10.4.1 chemistry is inferred, not confirmed by the provider. That is the point: write these down while you run the analysis, not when you write the paper. Our own figure rule: a title inside every image, a colour legend above the plot, and the same colour for each species in every figure (species A grey, the relative teal).</div>
 
   <h3>What comes next in the course</h3>
   <p>This lesson used one genome per species. Many of the questions it left open, such as whether a decline was shared by the whole population, whether the sister species exchanged genes, or what the allele frequencies are, need more individuals: <span class="tip" title="Site frequency spectrum: how many variant sites have their second allele in 1, 2, 3 ... of the sampled chromosomes. Needs several individuals.">SFS</span>-based methods and the standard gene-flow tests need more than one genome per population (<a href="#s05">s05</a>, <a href="#s07">s07</a>). The course plan continues with DNA methylation read from the same long reads, and with SINEs and satellite DNA in depth, which return to the repeats met in <a href="../03-annotation/#s02">lesson 3</a>.</p>
@@ -3832,6 +3845,129 @@ the same MSMC2 row for a species with g = 3 years:
     });
   }
   psmcPrinciple();
+
+  /* ---- toy: what one bin says alone, and with its neighbours ---- */
+  function binToy(){
+    var host = el('s03-bin-fig'); if (!host) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    function E(tag, a, txt){ var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); if (txt != null) n.textContent = txt; return n; }
+    var C = function(v){ return 'var(' + v + ')'; };
+    var NE = 10000, MU = 2.5e-8, R = 1e-8, S = 100, NB = 20000, W = 200;   // 2-Mb chromosome pair, 100-bp bins
+    // 12 time intervals (generations), log-spaced; last one open
+    var B = [0, 300, 700, 1500, 3000, 6000, 10000, 15000, 22000, 32000, 50000, 80000, Infinity];
+    var K = B.length - 1, tk = [], pri = [], eK = [], q = [];
+    for (var k = 0; k < K; k++){
+      var a = B[k], b = B[k + 1];
+      tk.push(b === Infinity ? a + 2 * NE : a === 0 ? b / 2 : Math.sqrt(a * b));
+      pri.push(Math.exp(-a / (2 * NE)) - (b === Infinity ? 0 : Math.exp(-b / (2 * NE))));
+      eK.push(1 - Math.exp(-2 * MU * S * tk[k]));        // chance a bin is K at this age
+      q.push(Math.exp(-2 * R * S * tk[k]));              // chance of no recombination to the next bin
+    }
+    // after a recombination the new age is drawn in proportion to prior x (1 - q): old ages make shorter
+    // stretches, so this keeps the age of a random position at the constant-size prior
+    var rho = pri.map(function(p, k){ return p * (1 - q[k]); }), rs = rho.reduce(function(a, b){ return a + b; });
+    rho = rho.map(function(x){ return x / rs; });
+    function stateOf(t){ for (var k = 0; k < K; k++) if (t < B[k + 1]) return k; return K - 1; }
+    var seed = 7, rnd;
+    function mkRng(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    var age, obs, post, sel = 0, start = 0;
+    function simulate(){
+      rnd = mkRng(seed); age = new Float64Array(NB); obs = new Uint8Array(NB);
+      var i = 0;
+      while (i < NB){
+        var T = -2 * NE * (Math.log(1 - rnd()) + Math.log(1 - rnd()));   // age of this stretch (length-weighted: a random position then has the prior)
+        var len = Math.max(1, Math.round(-Math.log(1 - rnd()) / (2 * R * T * S)));   // its length in bins
+        var p = 1 - Math.exp(-2 * MU * S * T);
+        for (var j = 0; j < len && i < NB; j++, i++){ age[i] = T; obs[i] = rnd() < p ? 1 : 0; }
+      }
+      // forward-backward: stay in the state, or recombine and draw a new age from the prior
+      var f = new Float64Array(NB * K), bw = new Float64Array(NB * K), sc = new Float64Array(NB), x, s, k2;
+      function em(i, k){ return obs[i] ? eK[k] : 1 - eK[k]; }
+      for (k2 = 0, s = 0; k2 < K; k2++){ x = pri[k2] * em(0, k2); f[k2] = x; s += x; }
+      sc[0] = s; for (k2 = 0; k2 < K; k2++) f[k2] /= s;
+      for (i = 1; i < NB; i++){
+        var leave = 0; for (k2 = 0; k2 < K; k2++) leave += f[(i - 1) * K + k2] * (1 - q[k2]);
+        for (k2 = 0, s = 0; k2 < K; k2++){ x = em(i, k2) * (f[(i - 1) * K + k2] * q[k2] + rho[k2] * leave); f[i * K + k2] = x; s += x; }
+        sc[i] = s; for (k2 = 0; k2 < K; k2++) f[i * K + k2] /= s;
+      }
+      for (k2 = 0; k2 < K; k2++) bw[(NB - 1) * K + k2] = 1;
+      for (i = NB - 2; i >= 0; i--){
+        var back = 0; for (k2 = 0; k2 < K; k2++) back += rho[k2] * em(i + 1, k2) * bw[(i + 1) * K + k2];
+        for (k2 = 0; k2 < K; k2++) bw[i * K + k2] = (q[k2] * em(i + 1, k2) * bw[(i + 1) * K + k2] + (1 - q[k2]) * back) / sc[i + 1];
+      }
+      post = new Float64Array(NB * K);
+      for (i = 0; i < NB; i++){ for (k2 = 0, s = 0; k2 < K; k2++){ x = f[i * K + k2] * bw[i * K + k2]; post[i * K + k2] = x; s += x; } for (k2 = 0; k2 < K; k2++) post[i * K + k2] /= s; }
+    }
+    function aloneObs(o){ var v = [], s = 0; for (var k = 0; k < K; k++){ var x = pri[k] * (o ? eK[k] : 1 - eK[k]); v.push(x); s += x; } return v.map(function(x){ return x / s; }); }
+    function alone(i){ return aloneObs(obs[i]); }
+    function withAll(i){ var v = []; for (var k = 0; k < K; k++) v.push(post[i * K + k]); return v; }
+    function fmtG(t){ return t >= 1000 ? (t / 1000).toFixed(t >= 10000 ? 0 : 1) + 'k' : String(Math.round(t)); }
+    var lab = B.slice(0, K).map(function(a, k){ return B[k + 1] === Infinity ? '>' + fmtG(a) : fmtG(a) + '–' + fmtG(B[k + 1]); });
+
+    function draw(){
+      host.textContent = '';
+      var Wd = 900, svg = E('svg', { viewBox: '0 0 ' + Wd + ' 470', width: '100%', style: 'min-width:600px;display:block', role: 'img', 'aria-label': 'A window of 200 bins with their true ages, and two bar charts of the probability of each age for the selected bin' });
+      host.appendChild(svg);
+      // window: true age (log scale) above, K/T bins below
+      var X0 = 70, X1 = Wd - 20, bw = (X1 - X0) / W, Y0 = 20, Y1 = 120;
+      function ya(t){ var l = Math.log10(Math.min(Math.max(t, 100), 2e5)); return Y1 - (l - 2) / (Math.log10(2e5) - 2) * (Y1 - Y0); }
+      [100, 1000, 10000, 100000].forEach(function(t){
+        svg.appendChild(E('line', { x1: X0, x2: X1, y1: ya(t), y2: ya(t), stroke: C('--line'), 'stroke-width': 1 }));
+        svg.appendChild(E('text', { x: X0 - 6, y: ya(t) + 4, 'text-anchor': 'end', 'font-size': 11, fill: C('--muted') }, fmtG(t)));
+      });
+      svg.appendChild(E('text', { x: X0, y: 12, 'font-size': 12, fill: C('--muted') }, 'true age of each bin (generations; the program never sees this line)'));
+      var d = '';
+      for (var j = 0; j < W; j++){ var i = start + j, y = ya(age[i]); d += (j ? 'L' : 'M') + (X0 + j * bw).toFixed(1) + ' ' + y.toFixed(1) + 'L' + (X0 + (j + 1) * bw).toFixed(1) + ' ' + y.toFixed(1); }
+      svg.appendChild(E('path', { d: d, fill: 'none', stroke: C('--accent'), 'stroke-width': 2 }));
+      var YB = 140, HB = 26;
+      svg.appendChild(E('text', { x: X0 - 6, y: YB + 18, 'text-anchor': 'end', 'font-size': 11, fill: C('--muted') }, 'bins'));
+      for (j = 0; j < W; j++){
+        i = start + j;
+        var r = E('rect', { x: (X0 + j * bw).toFixed(1), y: YB, width: Math.max(bw - 0.6, 0.8).toFixed(1), height: HB, fill: obs[i] ? C('--het') : C('--panel'), stroke: i === sel ? C('--bad') : 'none', 'stroke-width': 2, style: 'cursor:pointer' });
+        (function(ii){ r.addEventListener('click', function(){ sel = ii; draw(); }); })(i);
+        svg.appendChild(r);
+      }
+      var sx = X0 + (sel - start + 0.5) * bw;
+      svg.appendChild(E('line', { x1: sx, x2: sx, y1: Y0, y2: YB + HB + 6, stroke: C('--bad'), 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }));
+      svg.appendChild(E('text', { x: X0, y: YB + HB + 18, 'font-size': 11, fill: C('--muted') }, 'coloured = K (at least one heterozygous site in 100 bp); pale = T. Bins ' + (start + 1).toLocaleString('en-US') + '–' + (start + W).toLocaleString('en-US') + ' of 20,000. Click a bin.'));
+      // two bar charts
+      var tr = stateOf(age[sel]);
+      [[alone(sel), 'From this bin alone (' + (obs[sel] ? 'K' : 'T') + ')', 70], [withAll(sel), 'From this bin and all its neighbours', 490]].forEach(function(pn){
+        var v = pn[0], px = pn[2], pw = 340, py0 = 225, py1 = 405, bwid = pw / K;
+        svg.appendChild(E('text', { x: px, y: py0 - 12, 'font-size': 13, 'font-weight': 600, fill: C('--fg') }, pn[1]));
+        svg.appendChild(E('line', { x1: px, x2: px + pw, y1: py1, y2: py1, stroke: C('--muted') }));
+        [0, 0.5, 1].forEach(function(p){ var y = py1 - p * (py1 - py0); svg.appendChild(E('text', { x: px - 5, y: y + 4, 'text-anchor': 'end', 'font-size': 10, fill: C('--muted') }, p.toFixed(1))); });
+        v.forEach(function(p, k){
+          svg.appendChild(E('rect', { x: px + k * bwid + 2, y: py1 - p * (py1 - py0), width: bwid - 4, height: Math.max(p * (py1 - py0), 0.5), fill: k === tr ? C('--accent') : C('--het'), opacity: k === tr ? 1 : 0.75 }));
+          var t = E('text', { x: px + (k + 0.5) * bwid, y: py1 + 12, 'font-size': 9.5, fill: C('--muted'), 'text-anchor': 'end', transform: 'rotate(-40 ' + (px + (k + 0.5) * bwid) + ' ' + (py1 + 12) + ')' }, lab[k]);
+          svg.appendChild(t);
+        });
+      });
+      svg.appendChild(E('text', { x: Wd / 2, y: 462, 'text-anchor': 'middle', 'font-size': 11, fill: C('--muted') }, 'age interval (generations); the dark bar is the true interval of the selected bin'));
+      // readout
+      var A = alone(sel), P = withAll(sel);
+      function best(v){ var m = 0; for (var k = 1; k < K; k++) if (v[k] > v[m]) m = k; return m; }
+      function near(){ var n = 0; for (var i = 0; i < NB; i++) if (Math.abs(best(withAll(i)) - stateOf(age[i])) <= 1) n++; return n; }
+      var nk = 0, hitA = 0, hitP = 0, bA = [best(aloneObs(0)), best(aloneObs(1))];
+      for (i = 0; i < NB; i++){ nk += obs[i]; var ts = stateOf(age[i]); if (bA[obs[i] ? 1 : 0] === ts) hitA++; if (best(withAll(i)) === ts) hitP++; }
+      var o = el('s03-bin-out'); o.textContent = '';
+      [['Share of K bins on this chromosome', (100 * nk / NB).toFixed(1) + ' %', 'about 1 bin in ' + Math.round(NB / nk)],
+       ['Selected bin', (obs[sel] ? 'K' : 'T') + ', true age ' + Math.round(age[sel]).toLocaleString('en-US') + ' gen.', 'interval ' + lab[tr]],
+       ['Alone: probability of the true interval', A[tr].toFixed(2), 'the prior alone gives ' + pri[tr].toFixed(2)],
+       ['With neighbours: probability of the true interval', P[tr].toFixed(2), 'most likely interval ' + lab[best(P)]],
+       ['All 20,000 bins: most likely interval = true one', 'alone ' + Math.round(100 * hitA / NB) + ' %, with neighbours ' + Math.round(100 * hitP / NB) + ' %', 'and with neighbours it is the true or the next interval in ' + Math.round(100 * near() / NB) + ' %']].forEach(function(c){
+        var dv = document.createElement('div'); dv.textContent = c[0]; var bb = document.createElement('b'); bb.textContent = c[1]; dv.appendChild(bb);
+        var sm = document.createElement('span'); sm.textContent = c[2]; sm.style.color = 'var(--muted)'; dv.appendChild(sm); o.appendChild(dv);
+      });
+    }
+    var z = el('s03-bin-z');
+    function setStart(){ start = Math.round(+z.value) * 100; if (sel < start || sel >= start + W) sel = start + W / 2; el('s03-bin-z-o').textContent = (start * S / 1e6).toFixed(2) + ' Mb'; draw(); }
+    z.addEventListener('input', setStart);
+    el('s03-bin-k').addEventListener('click', function(){ for (var i = sel + 1; i < NB; i++) if (obs[i]){ sel = i; break; } if (sel >= start + W || sel < start){ start = Math.min(Math.floor(sel / 100) * 100, NB - W); z.value = start / 100; el('s03-bin-z-o').textContent = (start * S / 1e6).toFixed(2) + ' Mb'; } draw(); });
+    el('s03-bin-new').addEventListener('click', function(){ seed = (seed * 1103515245 + 12345) & 0x7fffffff; simulate(); draw(); });
+    simulate(); sel = W / 2; setStart();
+  }
+  binToy();
 })();
 /* ==== 04-scaling ==== */
 (function(){
