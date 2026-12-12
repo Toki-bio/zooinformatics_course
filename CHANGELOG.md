@@ -1,5 +1,11 @@
 # Changelog
 
+
+## 2026-12-12
+- Lesson 02 section 06: species A polished with short reads of the same animal (freebayes with pypolca's strict acceptance rule), qualitative results; new tips: test a polisher with planted errors; polishing moves coordinates (keep the list of changes). purge_dups test on the species A hifiasm primary: most removals were full-depth REPEAT contigs, so the unpurged file was kept; tip to check the depth of every removed contig.
+- Lesson 02 section 08: species A QV with short-read k-mers (before/after polishing, and why it is optimistic); spectra-cn with short reads: locate k-mers before converting counts to base pairs, test dense blocks with read depth, the male X fakes false duplication; GenomeScope size as a lower bound for repeat-rich genomes; EBP table row updated.
+- Lesson 02 section 10: BUSCO 6.1.0 E does not count stop codons (miniprot.py reads the wrong PAF field; BUSCO issue #833); a correct polish can add internal stops. Section 12: X duplications look like false duplications in k-mer counts.
+- Lesson 03 section 07: what same-animal short reads showed at TOGA2 frameshift and homopolymer sites.
 ## 2026-12-02
 - Lesson 04 section 03: new toy "What one bin says, and what its neighbours add": click a bin and compare the age probabilities from that bin alone with those from the whole chromosome (forward-backward). Species A reads are now named CycloneSEQ, not ONT, in sections 02, 03, 05, 06, 07 and 08.
 - Lesson 04: the 12 formula boxes are now typeset with KaTeX (fractions, subscripts, Greek letters) instead of plain monospace text; same formulas, long ones split into lines that fit a phone. Build: `src/tex.js` renders them at build time; other lessons unchanged.

@@ -215,4 +215,13 @@ awk -F'\t' 'NR==2{printf "%.1fx\n", $5/2.7e9}' reads.stats.tsv     <span class="
       <li><b>A guess is not an estimate.</b> Species B and C were started with a round "2g"; both assemblies came out about a fifth larger, and the guess was never checked against a published size.</li>
     </ul>
   </div>
+
+  <div class="note"><b>In our projects: amplified low-input HiFi (set R)</b>
+    <p style="margin-block:6px">Set R is a group of unpublished reptile genomes sequenced with an amplified low-input HiFi kit (PacBio Ampli-Fi): the DNA is copied by PCR before the library is made.</p>
+    <ul>
+      <li><b>Remove the kit's adapters before assembly.</b> The files we received had only the instrument's own demultiplexing done, and almost every read still carried the kit's PCR adapter at both ends. hifiasm assembled them anyway but lost whole regions, and BUSCO came out far too low. The kit's procedure removes the adapters with <span class="tip" title="lima: PacBio's tool that finds adapters and barcodes in reads, sorts reads by barcode and cuts the adapter off.">lima</span> (with the kit's adapter set) and PCR duplicates with pbmarkdup. After that, a short adapter piece without its index stayed at the ends of a few percent of reads; an exact-match trim removed it. Before assembling, count reads that have the adapter's core sequence in their first and last 150 bases.</li>
+      <li><b>Short-read trimmers are the wrong tool.</b> fastp and Trimmomatic with their default settings threw away most of the long reads in our test. As a rough fallback, hifiasm <code>-z</code> cuts a fixed number of bases from both ends of every read.</li>
+      <li><b>Expect read-free stretches.</b> Amplification loses some template molecules, so each library leaves its own stretches of the genome with no reads at all, and contigs end there. Bein et al. 2025 (<a href="https://doi.org/10.1186/s13059-025-03487-9" target="_blank" rel="noopener">doi:10.1186/s13059-025-03487-9</a>) showed this with PacBio's ultra-low-input kit and fixed most of it with another polymerase (KOD Xtreme), which the Ampli-Fi kit we used already contains. In set R, the library of a second, related species covered most of the places where the first library had no reads: those gaps belong to the library, not to the genome sequence. Section 04 shows what hifiasm does at the few gaps that one read does cross.</li>
+    </ul>
+  </div>
 </section>
