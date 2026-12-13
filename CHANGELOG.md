@@ -2,6 +2,7 @@
 
 
 ## 2026-12-13
+- Lesson 04 sections 03 and 06: repeated passages merged (s06 error box replaced by a link to s03, second toy and a summary table folded).
 - Lesson 04 section 03: new subsection "What is in the genome, and what PSMC draws from it" (table of data patterns and the resulting curve; why unsupported steps run wild).
 - Lesson 04 section 03: new toy "Damage the data, watch the curve" (flat true history; false and missed differences, collapsed repeats, inbreeding).
 

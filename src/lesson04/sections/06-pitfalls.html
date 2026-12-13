@@ -10,15 +10,7 @@
     <dt>Sensitivity test</dt><dd>Running the same analysis again with one thing changed (fewer reads, another caller, a mask, another time pattern) to see which parts of the curve move. A feature that survives the reasonable alternatives is called <dfn>robust</dfn>.</dd>
   </dl>
 
-  <details class="simple"><summary>Simple explanation with examples: why each error moves the curve in its own direction</summary><div class="in">
-    <p>PSMC reads the genome as a mosaic of loci (non-recombining regions) and dates each locus by how many heterozygous sites it carries (<a href="#s01">s01</a>, <a href="#s03">s03</a>): few hets = the two haplotypes coalesced recently; many hets = long ago. The curve is then built from how many loci fall into each age class. So any error that changes the het count of a locus changes its apparent age.</p>
-    <div class="toy">true locus, 100 kb  <span class="h">|</span>....<span class="h">|</span>.......<span class="h">|</span>.....<span class="h">|</span>......   4 hets  → recent ancestor
-missed hets (30 %)   <span class="h">|</span>............<span class="h">|</span>............   2 hets  → looks even younger
-false hets added     <span class="h">|</span>.<span class="x">|</span>..<span class="h">|</span>..<span class="x">|</span>....<span class="h">|</span>.<span class="x">|</span>...<span class="h">|</span>.<span class="x">|</span>...   8 hets  → looks older
-collapsed duplicate  <span class="h">|</span><span class="x">||</span>.<span class="x">|</span><span class="h">|</span><span class="x">|||</span>..<span class="h">|</span><span class="x">||</span>.<span class="h">|</span><span class="x">||</span>.   very many → looks very old
-run of homozygosity  ........................   0 hets  → "ancestor yesterday"</div>
-    <p>Missing hets everywhere makes every locus look younger, so the whole curve slides toward the present and down; the PSMC README says this "has the same effect as smaller mutation rate". False hets sprinkled evenly matter most for the loci that had few hets to begin with: the recent coalescences vanish from the record, and the recent population looks larger than it was. A collapsed duplication adds loci that look extremely old. A run of homozygosity adds loci whose ancestor lived a few generations ago.</p>
-  </div></details>
+  <p>Why each error bends the curve its own way, with a figure to try: <a href="#s03-seen">s03, what is in the genome and what PSMC draws</a>.</p>
 
   <h3>What bends the curve</h3>
   <div class="tbl"><table style="min-width:720px">
@@ -38,6 +30,7 @@ run of homozygosity  ........................   0 hets  → "ancestor yesterday"
   </table></div>
   <p class="tool-note">A different mutation rate or generation time does not bend the curve; it slides the whole curve along both axes by one factor (<a href="#s04">s04</a>). Everything in the table above changes its <b>shape</b>.</p>
 
+<details class="simple"><summary>A second toy with real units: false hets per kb, ROH masking</summary><div class="in">
   <section class="tool explain" aria-labelledby="s06-toy-h">
     <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s06-toy-h">Spoil a toy genome and watch the curve bend</h3></div>
     <p class="tool-note">A toy genome of 2 Gb in 20,000 blocks of 100 kb. Each block gets one common-ancestor age (<span class="tip" title="Time to the most recent common ancestor of the two haplotypes in that block, in generations.">TMRCA</span>) drawn from the true history (dashed line), and true hets in proportion to that age, at μ = 5.4 × 10<sup>-9</sup> per base per generation. The estimate (solid blue line) dates each block from its observed het count, then turns the share of blocks in each age class into a coalescence rate and a size, as PSMC does in principle. It is <b>not</b> PSMC: real blocks are much shorter than 100 kb and PSMC finds them with an HMM; the grey line is what the toy estimator recovers from clean data. Spoil the data with the sliders.</p>
@@ -56,6 +49,7 @@ run of homozygosity  ........................   0 hets  → "ancestor yesterday"
     <div class="readout" id="s06-out"></div>
     <p class="tool-note"><b>What to notice.</b> (1) False hets at only 0.05 per kb (5 per block, under 3 % of all hets) already lift the most recent part of the curve: the young blocks are the ones with few hets, and they no longer look young. (2) Missing 30 % of the hets moves the whole curve down and to the left, the same as a lower mutation rate; the shape survives. (3) ROH add blocks with no hets; in this estimator they only fill the youngest age class, and masking them changes the rest very little. Now add false hets as well: the "empty" ROH blocks get a few hets each, look a few thousand generations old, and a false recent decline appears; masking the called ROH removes that decline. Raise the false hets to 0.2 per kb or more and the ROH caller (under 0.2 het per kb over 300 kb) starts to miss the runs. (4) Collapsed duplications (here 6 false hets per kb in each duplicated block) lift the older part of the curve. (5) "New genome" redraws the history's random outcome: the recent end changes from genome to genome, the old part hardly at all.</p>
   </section>
+</div></details>
 
   <h3>The checks</h3>
   <ol class="steps">

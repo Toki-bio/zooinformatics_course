@@ -58,7 +58,7 @@ N_e \text{ in interval } k = \lambda_k N_0
 \text{time} = 2N_0\, t_k \ \text{generations} \quad (\times\, g \ \text{for years})
 </div>
 
-  <h4>The obvious plan and what PSMC does</h4>
+  <details class="simple"><summary>Summary: the obvious plan and what PSMC does instead</summary><div class="in">
   <div class="tbl"><table>
     <thead><tr><th>Obvious plan</th><th>What PSMC does</th></tr></thead>
     <tbody>
@@ -69,6 +69,7 @@ N_e \text{ in interval } k = \lambda_k N_0
       <tr><td>Fit a curve</td><td>Adjust N<sub>e</sub>, recompute the times, repeat until it stops improving</td></tr>
     </tbody>
   </table></div>
+  </div></details>
   <p>Two things follow. Without recombination a chromosome pair would have one TMRCA, a single sample of the history (Li &amp; Durbin: "the statistical resolution of inferences from any one locus is poor"). And if r is high compared with μ, most loci are too short to hold a heterozygous site, so the times can be read only as a blur, however many loci there are. Why the recent and the far past are thin is explained in <a href="#s01-limits">What the curve can and cannot say</a>.</p>
 
   <section class="tool explain" aria-labelledby="s03-pr-h">
@@ -103,7 +104,7 @@ N_e \text{ in interval } k = \lambda_k N_0
   </div>
 
   <h3 id="s03-seen">What is in the genome, and what PSMC draws from it</h3>
-  <p><b>A recent common ancestor shows up as a long stretch with almost no differences between the two copies.</b> Recombination has had little time to cut it up, and mutation little time to mark it. An old ancestor leaves short stretches with more differences. PSMC then counts: many stretches dated to a period mean a small population in that period (the two copies found each other often), few mean a large one. It has no category for error: whatever is in the string is explained as history.</p>
+  <p><b>A recent common ancestor shows up as a long stretch with almost no differences between the two copies.</b> Recombination has had little time to cut it up, and mutation little time to mark it. An old ancestor leaves short stretches with more differences. PSMC has no category for error: whatever is in the string is explained as history.</p>
   <div class="tbl"><table>
     <thead><tr><th>We see in the data</th><th>PSMC takes it as</th><th>PSMC draws</th></tr></thead>
     <tbody>
@@ -117,7 +118,7 @@ N_e \text{ in interval } k = \lambda_k N_0
       <tr><td>Almost no stretch dated to a period</td><td>Nothing to measure from</td><td>Any value, even absurdly large</td></tr>
     </tbody>
   </table></div>
-  <p class="note warn"><b>Wild spikes.</b> The size in a period is the inverse of the rate at which the two copies meet in it. With almost no stretches there, the rate is near zero and the size has no limit; nothing smooths it, and the plot draws it like any other step. Check how many recombinations the <code>.psmc</code> file expects in each step (<code>RS</code> lines, below) and do not read steps with fewer than about 10. This removes empty spikes, not biased input.</p>
+  <p class="note warn"><b>Wild spikes</b> are steps with almost no stretches behind them: the rate there is near zero, so the size has no limit. Do not read a step with fewer than about 10 expected recombinations (<code>RS</code> lines, below).</p>
 
   <section class="tool explain" aria-labelledby="s03-br-h">
     <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s03-br-h">Damage the data, watch the curve</h3></div>
@@ -194,8 +195,6 @@ t_k = 0.1\left(e^{\beta k} - 1\right), \quad k = 0, \dots, n
     <p>For a set of reptile genomes (set R) we ran 100 bootstrap rounds per genome on two servers and copied the files while some rounds were still running: several held only the first EM rounds. The plotting script therefore keeps only files at the final iteration and prints, per genome, how many it kept. The bands were narrow over most of the history; the widest band was in the oldest step of one genome, the part PSMC fits from the fewest segments (point 4 of the toy below).</p>
   </div>
 
-  <h3>What the y axis really is</h3>
-  <p>The y axis is the inverse of the coalescence rate of the two haplotypes, scaled as a population size: an effective size, not a count of animals (<a href="#s01-limits">s01</a>). Mazet et al. (2016) named this quantity the <dfn>IICR</dfn> (inverse instantaneous coalescence rate) and showed that it "is equivalent to a population size only in panmictic models". Li &amp; Durbin themselves offered population structure as an alternative reading of the human hump between 60 and 250 thousand years ago. A change in the curve can mean a change in numbers, in connectivity between populations, or both.</p>
 
   <section class="tool explain" aria-labelledby="s03-toy-h">
     <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s03-toy-h">A true history and what a PSMC-like fit makes of it</h3></div>
@@ -238,7 +237,7 @@ t_k = 0.1\left(e^{\beta k} - 1\right), \quad k = 0, \dots, n
     </tbody>
   </table></div>
   <p class="tool-note">Three defaults catch people. <code>-x 10000</code> cuts off everything younger than 10,000 years; for a rodent with one generation per year that hides the first few parameter groups (fine, if you remember why). <code>-n 20</code> plots round 20 even when you ran 25; give <code>-n 25</code> to see the last round. Without <code>-R</code> you have only a picture; with it you have the numbers to replot, rescale (<a href="#s04">s04</a>) or compare. In the tables the size column is λ<sub>k</sub>N<sub>0</sub>/10,000, so multiply by 10,000.</p>
-  <p>With <code>-u</code> and <code>-g</code> the script computes N<sub>0</sub> = θ<sub>0</sub> / (4 μ s), times as 2N<sub>0</sub> t<sub>k</sub> g years and sizes as λ<sub>k</sub> N<sub>0</sub>. A different μ or g moves the whole curve along both axes without changing its shape; that is the subject of <a href="#s04">s04</a>.</p>
+  <p>With <code>-u</code> and <code>-g</code> the script computes N<sub>0</sub> = θ<sub>0</sub> / (4 μ s), times as 2N<sub>0</sub> t<sub>k</sub> g years and sizes as λ<sub>k</sub> N<sub>0</sub>.</p>
 
   <h3>Commands</h3>
   <div class="code"><button type="button">copy</button><pre><span class="c"># PSMC from github.com/lh3/psmc (current master reports 0.6.5-r74; our runs used 0.6.5-r67)</span>
@@ -263,7 +262,7 @@ utils/psmc_plot.pl -u 5.4e-9 -g 1 -x 1000 -n 25 -R -p combined combined.psmc
   <ul>
     <li><b>The middle is the most reliable part</b> (why the recent and the far past are thin: <a href="#s01-limits">s01</a>). Li &amp; Durbin's limits of 20 kya and 3 Mya, where the estimate "is not as accurate and has large variance", are for humans at μ = 2.5 × 10<sup>-8</sup> and 25 years per generation; for your species the limits move with N<sub>0</sub>, μ and g. In our species A genome (below) the youngest intervals did not survive the checks; as a rule of thumb for mammals, do not interpret the last 10 to 20 thousand years unless several independent checks agree.</li>
     <li><b>Sharp events come out smooth.</b> A sudden drop appears as a slope starting earlier than the real event, and a short bottleneck as a shallow dip or not at all. Read the timing of a change to within its neighbouring intervals, not to a year (<a href="#s01-limits">s01</a>).</li>
-    <li><b>A hump is not necessarily growth.</b> Rising IICR can mean more animals or less connected subpopulations (Mazet et al. 2016). A sharp recent peak followed by a collapse can be an artefact of the first parameter group (<a href="#s06">s06</a>).</li>
+    <li><b>A hump is not necessarily growth.</b> The y axis is the inverse of the coalescence rate (<dfn>IICR</dfn>, inverse instantaneous coalescence rate), a population size only if mating is random (Mazet et al. 2016): more animals and less connected subpopulations look alike. A sharp recent peak before a collapse can be an artefact of the first parameter group (<a href="#s06">s06</a>).</li>
     <li><b>Compare like with like.</b> Two curves on one figure need the same μ, g, bin size, pattern and comparable call filters; otherwise their difference may come from the settings.</li>
   </ul>
 

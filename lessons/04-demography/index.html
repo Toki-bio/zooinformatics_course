@@ -664,7 +664,7 @@ fq2psmcfa diploid.fa > diploid.psmcfa</pre></div>
 <span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">e</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord text"><span class="mord"> in interval </span></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>
 <span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6679em;"></span><span class="mord text"><span class="mord">time</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace"> </span><span class="mord text"><span class="mord">generations</span></span><span class="mspace" style="margin-right:1em;"></span><span class="mopen">(</span><span class="mord">×</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mspace"> </span><span class="mord text"><span class="mord">for years</span></span><span class="mclose">)</span></span></span></span></span></div>
 
-  <h4>The obvious plan and what PSMC does</h4>
+  <details class="simple"><summary>Summary: the obvious plan and what PSMC does instead</summary><div class="in">
   <div class="tbl"><table>
     <thead><tr><th>Obvious plan</th><th>What PSMC does</th></tr></thead>
     <tbody>
@@ -675,6 +675,7 @@ fq2psmcfa diploid.fa > diploid.psmcfa</pre></div>
       <tr><td>Fit a curve</td><td>Adjust N<sub>e</sub>, recompute the times, repeat until it stops improving</td></tr>
     </tbody>
   </table></div>
+  </div></details>
   <p>Two things follow. Without recombination a chromosome pair would have one TMRCA, a single sample of the history (Li &amp; Durbin: "the statistical resolution of inferences from any one locus is poor"). And if r is high compared with μ, most loci are too short to hold a heterozygous site, so the times can be read only as a blur, however many loci there are. Why the recent and the far past are thin is explained in <a href="#s01-limits">What the curve can and cannot say</a>.</p>
 
   <section class="tool explain" aria-labelledby="s03-pr-h">
@@ -709,7 +710,7 @@ fq2psmcfa diploid.fa > diploid.psmcfa</pre></div>
   </div>
 
   <h3 id="s03-seen">What is in the genome, and what PSMC draws from it</h3>
-  <p><b>A recent common ancestor shows up as a long stretch with almost no differences between the two copies.</b> Recombination has had little time to cut it up, and mutation little time to mark it. An old ancestor leaves short stretches with more differences. PSMC then counts: many stretches dated to a period mean a small population in that period (the two copies found each other often), few mean a large one. It has no category for error: whatever is in the string is explained as history.</p>
+  <p><b>A recent common ancestor shows up as a long stretch with almost no differences between the two copies.</b> Recombination has had little time to cut it up, and mutation little time to mark it. An old ancestor leaves short stretches with more differences. PSMC has no category for error: whatever is in the string is explained as history.</p>
   <div class="tbl"><table>
     <thead><tr><th>We see in the data</th><th>PSMC takes it as</th><th>PSMC draws</th></tr></thead>
     <tbody>
@@ -723,7 +724,7 @@ fq2psmcfa diploid.fa > diploid.psmcfa</pre></div>
       <tr><td>Almost no stretch dated to a period</td><td>Nothing to measure from</td><td>Any value, even absurdly large</td></tr>
     </tbody>
   </table></div>
-  <p class="note warn"><b>Wild spikes.</b> The size in a period is the inverse of the rate at which the two copies meet in it. With almost no stretches there, the rate is near zero and the size has no limit; nothing smooths it, and the plot draws it like any other step. Check how many recombinations the <code>.psmc</code> file expects in each step (<code>RS</code> lines, below) and do not read steps with fewer than about 10. This removes empty spikes, not biased input.</p>
+  <p class="note warn"><b>Wild spikes</b> are steps with almost no stretches behind them: the rate there is near zero, so the size has no limit. Do not read a step with fewer than about 10 expected recombinations (<code>RS</code> lines, below).</p>
 
   <section class="tool explain" aria-labelledby="s03-br-h">
     <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s03-br-h">Damage the data, watch the curve</h3></div>
@@ -798,8 +799,6 @@ fq2psmcfa diploid.fa > diploid.psmcfa</pre></div>
     <p>For a set of reptile genomes (set R) we ran 100 bootstrap rounds per genome on two servers and copied the files while some rounds were still running: several held only the first EM rounds. The plotting script therefore keeps only files at the final iteration and prints, per genome, how many it kept. The bands were narrow over most of the history; the widest band was in the oldest step of one genome, the part PSMC fits from the fewest segments (point 4 of the toy below).</p>
   </div>
 
-  <h3>What the y axis really is</h3>
-  <p>The y axis is the inverse of the coalescence rate of the two haplotypes, scaled as a population size: an effective size, not a count of animals (<a href="#s01-limits">s01</a>). Mazet et al. (2016) named this quantity the <dfn>IICR</dfn> (inverse instantaneous coalescence rate) and showed that it "is equivalent to a population size only in panmictic models". Li &amp; Durbin themselves offered population structure as an alternative reading of the human hump between 60 and 250 thousand years ago. A change in the curve can mean a change in numbers, in connectivity between populations, or both.</p>
 
   <section class="tool explain" aria-labelledby="s03-toy-h">
     <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s03-toy-h">A true history and what a PSMC-like fit makes of it</h3></div>
@@ -842,7 +841,7 @@ fq2psmcfa diploid.fa > diploid.psmcfa</pre></div>
     </tbody>
   </table></div>
   <p class="tool-note">Three defaults catch people. <code>-x 10000</code> cuts off everything younger than 10,000 years; for a rodent with one generation per year that hides the first few parameter groups (fine, if you remember why). <code>-n 20</code> plots round 20 even when you ran 25; give <code>-n 25</code> to see the last round. Without <code>-R</code> you have only a picture; with it you have the numbers to replot, rescale (<a href="#s04">s04</a>) or compare. In the tables the size column is λ<sub>k</sub>N<sub>0</sub>/10,000, so multiply by 10,000.</p>
-  <p>With <code>-u</code> and <code>-g</code> the script computes N<sub>0</sub> = θ<sub>0</sub> / (4 μ s), times as 2N<sub>0</sub> t<sub>k</sub> g years and sizes as λ<sub>k</sub> N<sub>0</sub>. A different μ or g moves the whole curve along both axes without changing its shape; that is the subject of <a href="#s04">s04</a>.</p>
+  <p>With <code>-u</code> and <code>-g</code> the script computes N<sub>0</sub> = θ<sub>0</sub> / (4 μ s), times as 2N<sub>0</sub> t<sub>k</sub> g years and sizes as λ<sub>k</sub> N<sub>0</sub>.</p>
 
   <h3>Commands</h3>
   <div class="code"><button type="button">copy</button><pre><span class="c"># PSMC from github.com/lh3/psmc (current master reports 0.6.5-r74; our runs used 0.6.5-r67)</span>
@@ -867,7 +866,7 @@ utils/psmc_plot.pl -u 5.4e-9 -g 1 -x 1000 -n 25 -R -p combined combined.psmc
   <ul>
     <li><b>The middle is the most reliable part</b> (why the recent and the far past are thin: <a href="#s01-limits">s01</a>). Li &amp; Durbin's limits of 20 kya and 3 Mya, where the estimate "is not as accurate and has large variance", are for humans at μ = 2.5 × 10<sup>-8</sup> and 25 years per generation; for your species the limits move with N<sub>0</sub>, μ and g. In our species A genome (below) the youngest intervals did not survive the checks; as a rule of thumb for mammals, do not interpret the last 10 to 20 thousand years unless several independent checks agree.</li>
     <li><b>Sharp events come out smooth.</b> A sudden drop appears as a slope starting earlier than the real event, and a short bottleneck as a shallow dip or not at all. Read the timing of a change to within its neighbouring intervals, not to a year (<a href="#s01-limits">s01</a>).</li>
-    <li><b>A hump is not necessarily growth.</b> Rising IICR can mean more animals or less connected subpopulations (Mazet et al. 2016). A sharp recent peak followed by a collapse can be an artefact of the first parameter group (<a href="#s06">s06</a>).</li>
+    <li><b>A hump is not necessarily growth.</b> The y axis is the inverse of the coalescence rate (<dfn>IICR</dfn>, inverse instantaneous coalescence rate), a population size only if mating is random (Mazet et al. 2016): more animals and less connected subpopulations look alike. A sharp recent peak before a collapse can be an artefact of the first parameter group (<a href="#s06">s06</a>).</li>
     <li><b>Compare like with like.</b> Two curves on one figure need the same μ, g, bin size, pattern and comparable call filters; otherwise their difference may come from the settings.</li>
   </ul>
 
@@ -1193,15 +1192,7 @@ fsc28 -t model.tpl -e model.est -d -M -n 100000 -L 40 -c 8 -q</pre></div>
     <dt>Sensitivity test</dt><dd>Running the same analysis again with one thing changed (fewer reads, another caller, a mask, another time pattern) to see which parts of the curve move. A feature that survives the reasonable alternatives is called <dfn>robust</dfn>.</dd>
   </dl>
 
-  <details class="simple"><summary>Simple explanation with examples: why each error moves the curve in its own direction</summary><div class="in">
-    <p>PSMC reads the genome as a mosaic of loci (non-recombining regions) and dates each locus by how many heterozygous sites it carries (<a href="#s01">s01</a>, <a href="#s03">s03</a>): few hets = the two haplotypes coalesced recently; many hets = long ago. The curve is then built from how many loci fall into each age class. So any error that changes the het count of a locus changes its apparent age.</p>
-    <div class="toy">true locus, 100 kb  <span class="h">|</span>....<span class="h">|</span>.......<span class="h">|</span>.....<span class="h">|</span>......   4 hets  → recent ancestor
-missed hets (30 %)   <span class="h">|</span>............<span class="h">|</span>............   2 hets  → looks even younger
-false hets added     <span class="h">|</span>.<span class="x">|</span>..<span class="h">|</span>..<span class="x">|</span>....<span class="h">|</span>.<span class="x">|</span>...<span class="h">|</span>.<span class="x">|</span>...   8 hets  → looks older
-collapsed duplicate  <span class="h">|</span><span class="x">||</span>.<span class="x">|</span><span class="h">|</span><span class="x">|||</span>..<span class="h">|</span><span class="x">||</span>.<span class="h">|</span><span class="x">||</span>.   very many → looks very old
-run of homozygosity  ........................   0 hets  → "ancestor yesterday"</div>
-    <p>Missing hets everywhere makes every locus look younger, so the whole curve slides toward the present and down; the PSMC README says this "has the same effect as smaller mutation rate". False hets sprinkled evenly matter most for the loci that had few hets to begin with: the recent coalescences vanish from the record, and the recent population looks larger than it was. A collapsed duplication adds loci that look extremely old. A run of homozygosity adds loci whose ancestor lived a few generations ago.</p>
-  </div></details>
+  <p>Why each error bends the curve its own way, with a figure to try: <a href="#s03-seen">s03, what is in the genome and what PSMC draws</a>.</p>
 
   <h3>What bends the curve</h3>
   <div class="tbl"><table style="min-width:720px">
@@ -1221,6 +1212,7 @@ run of homozygosity  ........................   0 hets  → "ancestor yesterday"
   </table></div>
   <p class="tool-note">A different mutation rate or generation time does not bend the curve; it slides the whole curve along both axes by one factor (<a href="#s04">s04</a>). Everything in the table above changes its <b>shape</b>.</p>
 
+<details class="simple"><summary>A second toy with real units: false hets per kb, ROH masking</summary><div class="in">
   <section class="tool explain" aria-labelledby="s06-toy-h">
     <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s06-toy-h">Spoil a toy genome and watch the curve bend</h3></div>
     <p class="tool-note">A toy genome of 2 Gb in 20,000 blocks of 100 kb. Each block gets one common-ancestor age (<span class="tip" title="Time to the most recent common ancestor of the two haplotypes in that block, in generations.">TMRCA</span>) drawn from the true history (dashed line), and true hets in proportion to that age, at μ = 5.4 × 10<sup>-9</sup> per base per generation. The estimate (solid blue line) dates each block from its observed het count, then turns the share of blocks in each age class into a coalescence rate and a size, as PSMC does in principle. It is <b>not</b> PSMC: real blocks are much shorter than 100 kb and PSMC finds them with an HMM; the grey line is what the toy estimator recovers from clean data. Spoil the data with the sliders.</p>
@@ -1239,6 +1231,7 @@ run of homozygosity  ........................   0 hets  → "ancestor yesterday"
     <div class="readout" id="s06-out"></div>
     <p class="tool-note"><b>What to notice.</b> (1) False hets at only 0.05 per kb (5 per block, under 3 % of all hets) already lift the most recent part of the curve: the young blocks are the ones with few hets, and they no longer look young. (2) Missing 30 % of the hets moves the whole curve down and to the left, the same as a lower mutation rate; the shape survives. (3) ROH add blocks with no hets; in this estimator they only fill the youngest age class, and masking them changes the rest very little. Now add false hets as well: the "empty" ROH blocks get a few hets each, look a few thousand generations old, and a false recent decline appears; masking the called ROH removes that decline. Raise the false hets to 0.2 per kb or more and the ROH caller (under 0.2 het per kb over 300 kb) starts to miss the runs. (4) Collapsed duplications (here 6 false hets per kb in each duplicated block) lift the older part of the curve. (5) "New genome" redraws the history's random outcome: the recent end changes from genome to genome, the old part hardly at all.</p>
   </section>
+</div></details>
 
   <h3>The checks</h3>
   <ol class="steps">
