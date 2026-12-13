@@ -119,6 +119,30 @@ N_e \text{ in interval } k = \lambda_k N_0
   </table></div>
   <p class="note warn"><b>Wild spikes.</b> The size in a period is the inverse of the rate at which the two copies meet in it. With almost no stretches there, the rate is near zero and the size has no limit; nothing smooths it, and the plot draws it like any other step. Check how many recombinations the <code>.psmc</code> file expects in each step (<code>RS</code> lines, below) and do not read steps with fewer than about 10. This removes empty spikes, not biased input.</p>
 
+  <section class="tool explain" aria-labelledby="s03-br-h">
+    <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s03-br-h">Damage the data, watch the curve</h3></div>
+    <p class="tool-note">The true history here is <b>flat</b>: the population never changed. So every bend in the orange curve comes from what you did to the data. This is a cartoon with exaggerated effects, not PSMC: the stretches and their borders are given, each is dated from its differences, and the size in a period is computed from how many stretches are dated to it.</p>
+    <div class="controls" role="group" aria-label="Ready-made cases">
+      <button type="button" class="btn" data-br="0,0,0,0">clean data</button>
+      <button type="button" class="btn" data-br="35,0,0,0">misplaced reads</button>
+      <button type="button" class="btn" data-br="0,60,0,0">low depth</button>
+      <button type="button" class="btn" data-br="0,0,30,0">collapsed repeats</button>
+      <button type="button" class="btn" data-br="0,0,0,35">inbred animal</button>
+    </div>
+    <div class="controls" role="group" aria-label="Damage">
+      <label for="s03-br-f">False differences added <output id="s03-br-f-o"></output><input type="range" id="s03-br-f" min="0" max="100" step="5" value="0"></label>
+      <label for="s03-br-m">True differences missed <output id="s03-br-m-o"></output><input type="range" id="s03-br-m" min="0" max="90" step="5" value="0"></label>
+      <label for="s03-br-c">Genome in collapsed repeats <output id="s03-br-c-o"></output><input type="range" id="s03-br-c" min="0" max="50" step="5" value="0"></label>
+      <label for="s03-br-i">Genome identical by inbreeding <output id="s03-br-i-o"></output><input type="range" id="s03-br-i" min="0" max="60" step="5" value="0"></label>
+    </div>
+    <p class="tool-note"><b>We see this</b> (a few stretches of one chromosome pair; each mark is a difference):</p>
+    <div class="svgbox" id="s03-br-data"></div>
+    <div class="legend"><span><i style="background:var(--het);height:10px"></i>true difference</span><span><i style="background:var(--bad);height:10px"></i>false difference</span><span><i style="background:var(--rep);height:10px"></i>collapsed repeat</span><span><i style="background:var(--good);height:10px"></i>identical by inbreeding</span></div>
+    <p class="tool-note"><b>PSMC gives that</b> (dashed: the truth; bars below: how many stretches are dated to each period):</p>
+    <div class="svgbox" id="s03-br-fig"></div>
+    <div class="readout" id="s03-br-out" aria-live="polite"></div>
+  </section>
+
   <h3>The time intervals and the <code>-p</code> pattern</h3>
   <p>PSMC cuts time between 0 and a maximum T<sub>max</sub> (option <code>-t</code>, in units of 2N<sub>0</sub> generations) into n atomic intervals whose boundaries grow exponentially: fine near the present, coarse in the past. From the source (<code>core.c</code>):</p>
   <div class="formula tex">

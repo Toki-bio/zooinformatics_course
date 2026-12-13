@@ -3,6 +3,7 @@
 
 ## 2026-12-13
 - Lesson 04 section 03: new subsection "What is in the genome, and what PSMC draws from it" (table of data patterns and the resulting curve; why unsupported steps run wild).
+- Lesson 04 section 03: new toy "Damage the data, watch the curve" (flat true history; false and missed differences, collapsed repeats, inbreeding).
 
 ## 2026-12-12
 - Lesson 02 section 06: species A polished with short reads of the same animal (freebayes with pypolca's strict acceptance rule), qualitative results; new tips: test a polisher with planted errors; polishing moves coordinates (keep the list of changes). purge_dups test on the species A hifiasm primary: most removals were full-depth REPEAT contigs, so the unpurged file was kept; tip to check the depth of every removed contig.

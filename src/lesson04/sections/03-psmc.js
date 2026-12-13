@@ -971,3 +971,93 @@
   }
   binToy();
 })();
+
+/* s03: damage the data, watch the curve (cartoon, flat true history) */
+(function(){
+  var el = function(i){ return document.getElementById(i); };
+  if (!el('s03-br-fig')) return;
+  var seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  var N = 4000, P = [], i;
+  for (i = 0; i < N; i++) P.push({ t: -Math.log(1 - rnd()), e: 0.5 + rnd(), c: rnd(), b: rnd() });
+  var SHOW = [];
+  for (i = 0; i < 14; i++) SHOW.push({ t: [0.06,1.4,0.5,0.1,2.2,0.3,0.9,0.04,1.8,0.2,0.7,0.12,1.1,0.4][i],
+    u: [], x: [], e: 0.5 + rnd(), c: rnd(), b: rnd() });
+  SHOW.forEach(function(s){
+    s.len = Math.max(30, Math.min(170, 22 / Math.sqrt(s.t)));
+    var n = Math.round(s.t * s.len / 11) , j;
+    for (j = 0; j < n; j++) s.u.push([rnd(), rnd()]);
+    for (j = 0; j < 40; j++) s.x.push([rnd(), rnd()]);
+  });
+  var EDGE = [0, 0.05, 0.1, 0.18, 0.3, 0.5, 0.8, 1.2, 1.8, 2.6];
+  function settings(){ return { f: el('s03-br-f').value / 100, m: el('s03-br-m').value / 100,
+    c: el('s03-br-c').value / 100, b: el('s03-br-i').value / 100 }; }
+  function age(p, s){
+    if (p.c < s.c) return 8;
+    if (p.b < s.b) return 0.01;
+    return p.t * (1 - s.m) + s.f * p.e * 0.6;
+  }
+  function estimate(s){
+    var T = P.map(function(p){ return age(p, s); });
+    return EDGE.slice(0, -1).map(function(a, k){
+      var b = EDGE[k + 1], ev = 0, risk = 0;
+      T.forEach(function(t){ if (t >= a) { risk += Math.min(t, b) - a; if (t < b) ev++; } });
+      return { n: ev, size: ev ? risk / ev : Infinity };
+    });
+  }
+  function r(x, y, w, h, c, o){ return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="var(' + c + ')"' + (o ? ' opacity="' + o + '"' : '') + '/>'; }
+  function tx(x, y, s, a){ return '<text x="' + x + '" y="' + y + '" font-size="12" fill="var(--muted)" text-anchor="' + (a || 'middle') + '">' + s + '</text>'; }
+  function drawData(s){
+    var g = '', x = 10, y = 8;
+    SHOW.forEach(function(p){
+      var col = p.c < s.c, inb = !col && p.b < s.b, len = inb ? 190 : p.len;
+      if (x + len > 750) { x = 10; y += 34; }
+      g += r(x, y, len, 22, col ? '--rep' : inb ? '--good' : '--code-bg', col || inb ? 0.45 : 0);
+      if (col) p.x.forEach(function(u){ g += r(x + u[0] * (len - 2), y + 2, 1.5, 18, '--fg'); });
+      else if (!inb) {
+        p.u.forEach(function(u){ if (u[1] >= s.m) g += r(x + u[0] * (len - 2), y + 2, 2, 18, '--het'); });
+        p.x.slice(0, Math.round(s.f * len / 8)).forEach(function(u){ g += r(x + u[0] * (len - 2), y + 2, 2, 18, '--bad'); });
+      }
+      x += len + 6;
+    });
+    el('s03-br-data').innerHTML = '<svg viewBox="0 0 760 ' + (y + 32) + '" width="100%" style="min-width:560px" role="img" aria-label="Stretches of the genome with their differences">' + g + '</svg>';
+  }
+  function drawCurve(s){
+    var E = estimate(s), n = E.length, L = 60, W = 680, w = W / n, H = 220;
+    var Y = function(v){ v = Math.max(0.1, Math.min(30, v)); return 20 + H - H * (Math.log10(v) + 1) / (Math.log10(30) + 1); };
+    var g = '', d = '';
+    [0.1, 1, 10].forEach(function(v){ g += r(L, Y(v), W, 0.6, '--line') + tx(L - 6, Y(v) + 4, v === 1 ? 'truth' : v + '×', 'end'); });
+    g += '<line x1="' + L + '" x2="' + (L + W) + '" y1="' + Y(1) + '" y2="' + Y(1) + '" stroke="var(--fg)" stroke-dasharray="6 5"/>';
+    var max = Math.max.apply(null, E.map(function(e){ return e.n; }));
+    E.forEach(function(e, k){
+      var x = L + k * w, y = Y(e.size);
+      d += (k ? 'L' : 'M') + x + ' ' + y + 'L' + (x + w) + ' ' + y;
+      if (e.size > 30) g += tx(x + w / 2, 14, e.n ? 'off scale' : 'empty');
+      var h = e.n ? Math.max(2, 55 * e.n / max) : 0;
+      g += r(x + 6, 335 - h, w - 12, h, e.n < 10 ? '--bad' : '--accent', 0.6) + tx(x + w / 2, 350, e.n);
+    });
+    g += '<path d="' + d + '" fill="none" stroke="var(--het)" stroke-width="3"/>';
+    g += tx(L, 368, 'recent', 'start') + tx(L + W, 368, 'old', 'end') + tx(L - 6, 320, 'stretches', 'end') + tx(14, 130, 'size', 'start');
+    el('s03-br-fig').innerHTML = '<svg viewBox="0 0 760 376" width="100%" style="min-width:560px" role="img" aria-label="Population size curve read from the damaged data">' + g + '</svg>';
+    var msg = [];
+    if (s.f) msg.push('False differences make every stretch look older. Young stretches disappear, so the recent size shoots up.');
+    if (s.m) msg.push('Missed differences make every stretch look younger. The whole curve drops (a real, bending curve would also slide towards the present).');
+    if (s.c) msg.push('Collapsed repeats look like very old ancestors. The curve rises, most of all in the old part.');
+    if (s.b) msg.push('Identical stretches look like very recent ancestors. The recent size falls.');
+    el('s03-br-out').textContent = msg.join(' ') || 'Clean data: the curve follows the flat truth.';
+  }
+  function draw(){
+    var s = settings();
+    ['f','m','c','i'].forEach(function(k){ el('s03-br-' + k + '-o').textContent = el('s03-br-' + k).value + ' %'; });
+    drawData(s); drawCurve(s);
+  }
+  ['f','m','c','i'].forEach(function(k){ el('s03-br-' + k).addEventListener('input', draw); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-br]'), function(b){
+    b.addEventListener('click', function(){
+      var v = b.getAttribute('data-br').split(',');
+      ['f','m','c','i'].forEach(function(k, j){ el('s03-br-' + k).value = v[j]; });
+      draw();
+    });
+  });
+  draw();
+})();

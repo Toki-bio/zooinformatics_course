@@ -86,3 +86,6 @@ Also: species A reads named "ONT" in s02, s03, s05, s06, s07, s08 corrected to C
 ## "What is in the genome, and what PSMC draws from it" (added 2026-12-13)
 - Li & Durbin 2011, doi:10.1038/nature10231, supplement 1.2 (10 % random false / missing heterozygotes: "Adding FP also breaks long recent segments and decreases the number of recent recombinations, which has a similar effect to increased recent population sizes.") and supplement 1.3 (hypermutated segments raise only the ancient sizes).
 - Inbreeding, short scaffolds, empty intervals: reasoning from the model (our inference), not a separate published test here. Recombination support: PSMC README rule of about 10; RS column written by aux.c.
+
+## Toy "Damage the data, watch the curve" (2026-12-13)
+- Cartoon, not PSMC: flat true history, stretch borders given, age = true age x (1 - missed) + false-difference age; size per period = lineage time at risk / stretches ending in it. Collapsed repeats = very old, inbreeding = very young stretches. Effects exaggerated; directions of the false / missed differences and collapsed regions follow Li & Durbin 2011 supplement 1.2-1.3.
