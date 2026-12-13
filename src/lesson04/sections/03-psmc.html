@@ -102,6 +102,23 @@ N_e \text{ in interval } k = \lambda_k N_0
   </section>
   </div>
 
+  <h3 id="s03-seen">What is in the genome, and what PSMC draws from it</h3>
+  <p><b>A recent common ancestor shows up as a long stretch with almost no differences between the two copies.</b> Recombination has had little time to cut it up, and mutation little time to mark it. An old ancestor leaves short stretches with more differences. PSMC then counts: many stretches dated to a period mean a small population in that period (the two copies found each other often), few mean a large one. It has no category for error: whatever is in the string is explained as history.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>We see in the data</th><th>PSMC takes it as</th><th>PSMC draws</th></tr></thead>
+    <tbody>
+      <tr><td>Many long stretches with almost no differences</td><td>Many recent common ancestors</td><td>A small population recently</td></tr>
+      <tr><td>Hardly any long quiet stretches</td><td>Hardly any recent ancestors</td><td>A large population recently</td></tr>
+      <tr><td><b>Scattered false heterozygotes</b>, for example from misplaced reads, <b>cut the long stretches apart</b></td><td>The recent ancestors are gone</td><td>The recent part shoots up</td></tr>
+      <tr><td>True heterozygotes missed (low depth)</td><td>Fewer mutations, so younger ancestors</td><td>The curve moves towards the present and smaller</td></tr>
+      <tr><td>Dense patches of differences from collapsed repeats or duplications</td><td>Some very old ancestors</td><td>The oldest part rises</td></tr>
+      <tr><td>Very long identical runs (inbreeding)</td><td>Many very recent ancestors</td><td>A small recent population</td></tr>
+      <tr><td>Long stretches broken or hidden by short scaffolds or masked gaps</td><td>Recent ancestors poorly seen</td><td>An unreliable recent part</td></tr>
+      <tr><td>Almost no stretch dated to a period</td><td>Nothing to measure from</td><td>Any value, even absurdly large</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note warn"><b>Wild spikes.</b> The size in a period is the inverse of the rate at which the two copies meet in it. With almost no stretches there, the rate is near zero and the size has no limit; nothing smooths it, and the plot draws it like any other step. Check how many recombinations the <code>.psmc</code> file expects in each step (<code>RS</code> lines, below) and do not read steps with fewer than about 10. This removes empty spikes, not biased input.</p>
+
   <h3>The time intervals and the <code>-p</code> pattern</h3>
   <p>PSMC cuts time between 0 and a maximum T<sub>max</sub> (option <code>-t</code>, in units of 2N<sub>0</sub> generations) into n atomic intervals whose boundaries grow exponentially: fine near the present, coarse in the past. From the source (<code>core.c</code>):</p>
   <div class="formula tex">

@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 2026-12-13
+- Lesson 04 section 03: new subsection "What is in the genome, and what PSMC draws from it" (table of data patterns and the resulting curve; why unsupported steps run wild).
+
 ## 2026-12-12
 - Lesson 02 section 06: species A polished with short reads of the same animal (freebayes with pypolca's strict acceptance rule), qualitative results; new tips: test a polisher with planted errors; polishing moves coordinates (keep the list of changes). purge_dups test on the species A hifiasm primary: most removals were full-depth REPEAT contigs, so the unpurged file was kept; tip to check the depth of every removed contig.
 - Lesson 02 section 08: species A QV with short-read k-mers (before/after polishing, and why it is optimistic); spectra-cn with short reads: locate k-mers before converting counts to base pairs, test dense blocks with read depth, the male X fakes false duplication; GenomeScope size as a lower bound for repeat-rich genomes; EBP table row updated.
