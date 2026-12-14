@@ -63,7 +63,7 @@ liftoff -g ref.gff3 -o target.gff3 -u unmapped_features.txt -p 16 \
   <p><b>Limits</b>, from the README: Liftoff works best when gene structure (for example intron sizes) is similar; when genes differ much in size, alignments fragment and small first or last exons are often lost. For more divergent species the README suggests raising minimap2's <code>-r</code> and <code>-z</code> through <code>-mm2_options="-r 2k -z 5000"</code>. Liftoff reports whether the reading frame is valid, but it does not classify orthologs against paralogs or call gene losses. Use it to move an annotation between two assemblies of one species (an old and a new assembly, or two haplotypes), or between very close species.</p>
 
   <h3>TOGA2: orthologs and gene losses from chains</h3>
-  <p><a href="https://github.com/hillerlab/TOGA2">TOGA2</a> (Hiller lab; v2.0.10, September 2026) is the successor of TOGA (Kirilenko et al. 2023 <i>Science</i>). TOGA itself is no longer maintained. TOGA2 does three jobs in one run: it annotates genes in the query, decides which locus is the ortholog of each reference gene, and classifies each gene as intact, lost or missing.</p>
+  <p><a href="https://github.com/hillerlab/TOGA2">TOGA2</a> (Hiller lab; v2.0.12, December 2026; v2.0.11 and v2.0.12 changed how reference annotations are prepared and how memory is estimated, not how genes are classified) is the successor of TOGA (Kirilenko et al. 2023 <i>Science</i>). TOGA itself is no longer maintained. TOGA2 does three jobs in one run: it annotates genes in the query, decides which locus is the ortholog of each reference gene, and classifies each gene as intact, lost or missing.</p>
   <ol class="steps">
     <li><div><b>Inputs</b><div class="d">Reference and query genomes as <span class="tip" title=".2bit: a compact binary genome format from UCSC. Convert with faToTwoBit in.fasta out.2bit.">.2bit</span> files, the chain file, the reference annotation as <span class="tip" title="BED12: a 12-column text format, one transcript per line, with exon starts and sizes in the last columns. Columns 7-8 give the coding start and end.">BED12</span>, and three "semi-mandatory" inputs: an isoform table (gene → transcripts), a <span class="tip" title="U12 introns are a rare intron class spliced by the minor spliceosome; they can have splice site dinucleotides other than GT-AG. The file lists them so their unusual splice sites are not called mutations.">U12</span> intron file, and <span class="tip" title="SpliceAI: a deep-learning splice site predictor. TOGA2's spliceai mode produces four BigWig files of donor/acceptor probabilities for the query genome.">SpliceAI</span> predictions for the query. Since v2.0.7 you must either give each of these or set its placeholder flag (<code>--no_isoform_file</code>, <code>--no_u12_file</code>, <code>--no_spliceai</code>). Without an isoform file there is no gene-level result.</div></div></li>
     <li><div><b>Which chain is the ortholog?</b><div class="d">For every transcript–chain pair TOGA2 measures features such as: the share of the transcript's coding bases the chain aligns (<code>gl_exo</code>, <code>loc_exo</code>), the share of intron bases it aligns (<code>intr_perc</code>), how much of 10 kb on each side of the gene it aligns (<code>flank_cov</code>), and how many other reference genes the same chain covers (<code>synt</code>, for synteny). An orthologous locus keeps its introns and neighbours aligned; a paralog or a processed pseudogene usually does not. Two <span class="tip" title="XGBoost: a machine-learning method built from many small decision trees. TOGA2 ships models trained on human-rat gene pairs of known orthology.">XGBoost</span> models (single-exon and multi-exon genes) turn the features into an orthology probability; 0.5 or more counts as orthologous. Processed pseudogenes are recognised by a rule: exons aligned but introns not. A chain that spans the gene without aligning any coding base is a <dfn>spanning chain</dfn>.</div></div></li>
@@ -95,6 +95,47 @@ liftoff -g ref.gff3 -o target.gff3 -u unmapped_features.txt -p 16 \
     <li>Deletion of a whole exon whose length is a multiple of 3 (<b>frame-preserving</b>); mutations inside Missing or Deleted exons; non-canonical splice sites of known U12 introns; missing start or stop codons.</li>
   </ul>
   <p><b>The unmasking rule.</b> In the source code (<code>processed_segment.py</code>, v2.0.10), masks for the first and last 10 % and for compensated frameshifts are removed again when the projection has at least one other unmasked inactivating mutation. The wiki explains the reason: a gene with one frameshift in the middle plus a terminal stop has more evidence of loss than a gene with the frameshift alone.</p>
+
+  <h3>How TOGA2 decides, rule by rule</h3>
+  <p>The status table above is the summary. In the code (<code>classify_projection</code> in <code>processed_segment.py</code>) the decision is a list of rules checked in order; the first rule that fits gives the status. These rules are the same from v2.0.10 to v2.0.12 (checked in the v2.0.11 code and the v2.0.12 changelog). Three words first:</p>
+  <ul>
+    <li><b>Readable codons</b>: codons of exons that are Present or Deleted, that is, not Missing. A Missing exon has no sequence to judge (gap, contig end, outside the chain).</li>
+    <li><b>Intact share</b>: of the readable codons, the share not hit by an unmasked mutation.</li>
+    <li><b>Longest intact stretch</b>: the longest run of intact codons, as a share of the whole reference coding sequence.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Order</th><th>If the projection…</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>has no unmasked mutation and no Missing exon, and its longest intact stretch is more than 60 %</td><td><b>FI</b> (or <b>I</b> if some masked mutation changes the gene's structure)</td></tr>
+      <tr><td>2</td><td>has every exon Deleted</td><td><b>L</b></td></tr>
+      <tr><td>3</td><td>has an intact share below 35 %</td><td><b>L</b></td></tr>
+      <tr><td>4</td><td>has less than 20 % of the coding sequence left once Deleted exons are removed</td><td><b>L</b></td></tr>
+      <tr><td>5</td><td>has every exon Missing</td><td><b>M</b></td></tr>
+      <tr><td>6</td><td>has no unmasked mutation in the middle, but an intact share below 49 % (highly diverged)</td><td><b>UL</b></td></tr>
+      <tr><td>7</td><td>has no unmasked mutation in the middle; Missing exons, if any, stay outside the middle 80 %</td><td><b>I</b></td></tr>
+      <tr><td>8</td><td>has no unmasked mutation in the middle, Missing exons reach into the middle 80 %, and they make up less than 50 % of the gene</td><td><b>PI</b>; 50 % or more: <b>M</b></td></tr>
+      <tr><td>9</td><td>has an unmasked mutation in the middle, one exon only</td><td><b>L</b> if at least 2 such mutations and the longest intact stretch is below 60 %; otherwise <b>UL</b></td></tr>
+      <tr><td>10</td><td>has an unmasked mutation in the middle, several exons, longest intact stretch below 60 %</td><td><b>L</b> if mutations or deletions hit at least 2 exons (genes of up to 10 exons) or at least 20 % of the exons (longer genes), or if a big exon (40 % or more of the gene) is deleted or carries 2 or more mutations; otherwise <b>UL</b></td></tr>
+      <tr><td>11</td><td>anything else (mutation in the middle, but the longest intact stretch is 60 % or more)</td><td><b>UL</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">If the projection was earlier judged a paralog or a processed pseudogene, rules 2–5 and 9–10 write <b>PG</b> or <b>PP</b> instead of L or M. "Middle" is the stretch where mutations are not masked: by default the first 90 % of codons, with the masking rules above applied to the first 10 %.</p>
+
+  <h3>When only a few exons align</h3>
+  <p>TOGA2 does not throw such a gene out. What it calls it depends on <b>why</b> the other exons did not align:</p>
+  <ul>
+    <li><b>The other exons have no sequence to judge</b> (they fall in an assembly gap, past a contig end, or outside the chain): they are Missing. The gene becomes <b>PI</b> if less than half is missing, <b>M</b> if half or more. Both mean "cannot tell", not "lost".</li>
+    <li><b>The chain covers them, but the exons are gone or wrecked</b>: they are Deleted, or full of mutations. The gene becomes <b>L</b> or <b>UL</b> by rules 2–4 and 9–11.</li>
+    <li><b>Weak evidence is kept, not discarded.</b> UL is the class for "something is wrong, but not enough to call it lost".</li>
+    <li><b>Choosing between copies.</b> When one reference transcript has several candidate projections, those whose chain covers less than 50 % of the transcript are set aside if another covers 50 % or more; if none reaches 50 %, the best-covered ones are kept (<code>MIN_COV_FOR_ORTH</code> in <code>initial_orthology_resolver.py</code>).</li>
+    <li><b>A gene's final status is the best of its transcripts.</b> One intact isoform makes the whole gene intact.</li>
+  </ul>
+
+  <h3>Two calls to check before believing them</h3>
+  <ul>
+    <li><b>L with no exon aligned</b> (<code>NO_EXONS_ALIGNED</code> in <code>rejected_items.tsv</code>). TOGA2 judges the best-scoring chain at a place. If the gene sits in a local <span class="tip" title="Inversion: a stretch of chromosome that is turned around relative to the other genome. A chain stays on one strand, so the inverted piece is carried by a second chain on the opposite strand.">inversion</span>, it lies on a second, reversed chain, and the main chain over it is empty. In our analysis of a public hedgehog genome (<i>Erinaceus europaeus</i>) several such "lost" genes were found intact on the reversed chain. Search the genome with the protein before calling a loss.</li>
+    <li><b>M is not proof of absence either.</b> In the same public hedgehog assembly a well-known developmental gene came out M, although the assembly's own annotation shows it intact at that place. The contigs around it were joined in the wrong order, so the correct chain was short; TOGA2 scored it as a paralog and a chain spanning the gene made the call M. Before believing an M or PG call, read <code>orthology_scores.tsv</code>, <code>rejected_items.tsv</code> and how much of the gene each chain covers.</li>
+  </ul>
 
   <section class="tool" aria-labelledby="s07-toy-h">
     <div class="tool-head"><span class="tool-tag">Try it</span><h3 id="s07-toy-h">Break a toy gene and watch TOGA2's verdict</h3></div>

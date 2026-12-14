@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- Lesson 03 section 07: new subsections "How TOGA2 decides, rule by rule" (the 11 rules of `classify_projection` in order, with their thresholds, read from the TOGA2 v2.0.11 code), "When only a few exons align" (Missing vs Deleted exons, coverage tie-break between copies, best isoform wins) and "Two calls to check before believing them" (L with no exon aligned at a local inversion; M at mis-ordered contigs, public hedgehog assembly). TOGA2 version line updated to v2.0.12.
 - Lesson 08 section 06: the second E-value gate of ssearch36 explained (what it tests, how `-E` reads one or two numbers, the version difference 36.3.8g vs 36.3.8j1), new simple-explanation box "two SINE copies in one window", and the hedgehog measurement behind sear's change to `-E "1e-6 1e-6"`.
 
 
