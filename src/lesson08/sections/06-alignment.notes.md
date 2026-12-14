@@ -96,7 +96,7 @@ Sources:
   (Toki-bio/knowlege, `.claude/skills/ssearch36-fasta36/references/genome-scan-behaviour.md`, commit 3525622). Key lines (8h / HEAD):
   - pieces: `MAXLIB 150000` `defs.h:93`; reader stops 10 short `nmgetlib.c:574 / 587` (149,990); overlap 150 `comp_lib9.c:890 / 894`.
   - one score per piece per strand: `dropgsw2.c:696-830`; reverse strand = reverse-complemented query `comp_lib9.c:1127 / 1132`.
-  - gates: `e_cut /= 5` (2.0) and `e_cut_r = 0.001` for DNA without -E, `initfa.c:1535-1536 / 1585-1586`; `-E "e1 e2"` gives e_cut_r = e1/e2, `initfa.c:1104 / 1138`.
+  - gates: `e_cut /= 5` (2.0) and `e_cut_r = 0.001` for DNA without -E, `initfa.c:1535-1536 / 1585-1586`; `-E "e1 e2"`: e2 >= 1 gives e_cut_r = e1/e2, e2 < 1 gives e_cut_r = e2 (36.3.8j1 `initfa.c` 1110-1141). One value x in 36.3.8j1: e_cut_r = x if x < 1, else 1 (same lines; read, not run).
   - only E < e_cut aligned `comp_lib9.c:1359-1362 / 1364-1367`; further copies by recursion `wm_align.c:172-276` above `repeat_thresh` `comp_lib9.c:1537 / 1542`.
   - statistics: regression needs 5 length bins (`scaleswn.c:1998`), falls back to MLE (`464-466`); shuffle below 500 (piece, strand) records (`comp_lib9.c:1077-1078 / 1082-1083`); MLE_cen censors 5 % (`scaleswn.c:872-879`).
   - E under MLE: `z = Lambda*score - log(K*n1*n0)` (`scaleswn.c:2544 / 2558`) and k = L/n1 (`2679-2680`): n1 cancels.
@@ -109,3 +109,20 @@ Sources:
   Fully open gate: 1,801 x 50-base fragments against 5 Mb of real sequence ran more than 4 h with 2 x 4 threads.
 - The "four hours" and the open-gate trial come from the lab's own scanner test (SINE-de-novo-genome-scan, reverted); the page names no species or unpublished data.
 - sear2k window size 2,500 bases: lesson 7 s02 and the sear2k digest in the lab knowledge base.
+
+## Second gate, added 2026-12-14 (owner: "this needs to be explained in zooinformatics course")
+- Rule read in 36.3.8j1 source: `comp_lib9.c` 1535-1545 and `mshowbest.c` 376-381. If the best alignment of a library sequence
+  (piece) has E > e_cut_r, repeat_thresh = 10 x its score (no further alignments); otherwise repeat_thresh = min(score at
+  E = e_cut_r, best score), and further alignments are kept only at or above repeat_thresh.
+- `-E` parsing: 36.3.8j1 `initfa.c` 1110-1141 (see above); defaults `doinit.c` 350-351 (e_cut 10, e_cut_r e_cut/10),
+  DNA without -E `initfa.c` 1584-1587 (e_cut /5 = 2, e_cut_r 0.001).
+- Measured 2026-12-14 on therioserver, ssearch36 from conda env sinederella (prints "version 36.3.8g Dec, 2017"; package
+  fasta3 36.3.8 build hec16e2b_7): `ssearch36 -g -3 -T 16 -Q -n -z 3 -E <x> -w 95 -W 70 -m 8C`, query = one hedgehog SINE
+  consensus (e1-1), library = 1,500 windows (3,000 bp, step 2,000; `seqkit sliding -g -s 2000 -W 3000`) of
+  NC_080169.1:1-3,000,000 from mEriEur2.1. Lines: "1e-6" 2,703; "1e-6 10" 2,703 (same lines); "1e-6 1e-7" 2,703 (same
+  lines after sort); "1e-6 1e-6" 3,299; "1e-6 1" 3,299 (same lines). So one value = e_cut/10 on 36.3.8g. Script and output:
+  therioserver /home/toki/tmp/etest/ (etest.sh copy in the main session scratchpad; not kept).
+- The worked windows example (E = 1e-20, 3e-7, 5e-7) is a constructed illustration of the rule, not a measurement.
+- sear change: SINEderella commit bae670e (branch sear-window-size), docs/WINDOW_SIZE.md.
+- Earlier lines here say "server's ssearch36 36.3.8h (2026-11-19)"; the sinederella env on 2026-12-14 has 36.3.8g. Which binary
+  the 2026-11-19 tests used is not recorded here.

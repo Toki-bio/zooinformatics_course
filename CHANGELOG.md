@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-14
+- Lesson 08 section 06: the second E-value gate of ssearch36 explained (what it tests, how `-E` reads one or two numbers, the version difference 36.3.8g vs 36.3.8j1), new simple-explanation box "two SINE copies in one window", and the hedgehog measurement behind sear's change to `-E "1e-6 1e-6"`.
+
 
 ## 2026-12-13
 - Lesson 04 sections 03 and 06: repeated passages merged (s06 error box replaced by a link to s03, second toy and a summary table folded).
