@@ -208,4 +208,64 @@ samtools index aln.sorted.bam        <span class="c"># writes aln.sorted.bam.bai
     <div class="readout" id="s09-igv-out" aria-live="polite"></div>
     <figcaption>Things to try. In the error example, lower the threshold until the place where two reads agree turns coloured. In the deletion example, show the soft-clipped bases, then colour by pair orientation: the red reads turn grey, because their orientation is normal and only their distance is wrong.</figcaption>
   </figure>
+
+  <h3 id="s09-stv-h">Odd mappings as evidence: structural variants with Manta and TIDDIT</h3>
+  <p>The deletion in the last figure left two signs: pairs too far apart, and reads clipped at one base. Programs can collect such signs over a whole genome. A <dfn>structural variant</dfn> (SV) is a change of about 50 bases or more: a deletion, an insertion, a tandem duplication (a piece copied next to itself), an inversion (a piece turned around) or a translocation (a piece joined to another chromosome). Each creates a <dfn>breakpoint</dfn>, a place where two pieces of DNA touch that do not touch in the reference. A read or a read pair that crosses it cannot map normally.</p>
+  <ul>
+    <li><b>Discordant pair:</b> the breakpoint lies between the two reads. Each read maps well, but their distance or direction is wrong.</li>
+    <li><b>Split read:</b> the breakpoint lies inside a read. One piece maps on each side (primary and supplementary line, see above), or the shorter piece is only clipped.</li>
+  </ul>
+
+  <figure id="s09-fig4">
+    <div class="tool-head"><span class="tool-tag">Toy</span><b>One fragment across a breakpoint</b></div>
+    <p class="tool-note">The top line is the animal's own DNA, with the breakpoint marked. The lower line is the reference, where the mapper places the reads. Choose a variant and slide the fragment over the breakpoint. Pieces shorter than 30 bases are drawn as clipped, because bwa mem does not report an alignment that scores below 30 by default.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Variant">
+        <button type="button" id="s09-stv-del">Deletion</button>
+        <button type="button" id="s09-stv-ins">Insertion</button>
+        <button type="button" id="s09-stv-dup">Tandem duplication</button>
+        <button type="button" id="s09-stv-inv">Inversion</button>
+        <button type="button" id="s09-stv-tra">Translocation</button>
+      </div>
+      <label>Bases of the fragment left of the breakpoint<input id="s09-stv-off" type="range" min="0" max="320" step="5" value="160"><output id="s09-stv-off-o">160</output></label>
+      <label>Fragment length<input id="s09-stv-frag" type="range" min="300" max="600" step="10" value="320"><output id="s09-stv-frag-o">320</output></label>
+      <label>Read length<input id="s09-stv-read" type="range" min="50" max="150" step="5" value="150"><output id="s09-stv-read-o">150</output></label>
+    </div>
+    <div class="svgbox"><svg id="s09-stv" viewBox="0 0 640 215" width="100%" style="min-width:520px" role="img" aria-label="A read pair on the animal's DNA and the places where it maps on the reference"></svg></div>
+    <div class="readout" id="s09-stv-out" aria-live="polite"></div>
+    <figcaption>With 150-base reads and 320-base fragments almost the whole fragment is read, so more than half of the fragments that cross the breakpoint give a split read. Make the reads short or the fragment long, and most give a discordant pair instead. That is why good programs use both signs.</figcaption>
+  </figure>
+
+  <p>Two free programs that work this way, from their documentation and code:</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Manta 1.6.0</th><th>TIDDIT 3.10.0</th></tr></thead>
+    <tbody>
+      <tr><td>Evidence</td><td>Discordant pairs and split reads, then local assembly of the reads at each breakpoint</td><td>Discordant pairs, split reads and local assembly, grouped into clusters; read depth helps to classify and filter</td></tr>
+      <tr><td>Smallest variant</td><td>Scored from 50 bases; smaller indels (from 8) are only listed as candidates</td><td>50 bases (<code>-z</code>)</td></tr>
+      <tr><td>Evidence needed</td><td>3 observations</td><td>3 pairs (<code>-p</code>), 3 split reads (<code>-r</code>)</td></tr>
+      <tr><td>Strong at</td><td>Deletions of all sizes and insertions, with exact breakpoints</td><td>Variants above 1,000 bases. The authors write that it "does not perform well on small variants"</td></tr>
+      <tr><td>Input</td><td>Sorted, indexed BAM of pairs whose reads point towards each other; the reference used for mapping</td><td>Sorted BAM and the same reference; a bwa index for the assembly step (or <code>--skip_assembly</code>)</td></tr>
+      <tr><td>Time given by the authors</td><td>Human genome at 50×: under 20 minutes on 20 cores</td><td>Human genome at 30×: typically within 5 hours, under 10 GB of memory</td></tr>
+      <tr><td>Maintenance</td><td>Last release 2019; the repository was archived (read-only) in October 2025</td><td>Maintained; this version is from December 2026</td></tr>
+    </tbody>
+  </table></div>
+  <div class="code"><button type="button">copy</button><pre><span class="c"># Manta: configure, then run. regions.bed.gz (bgzip + tabix) lists the long contigs only</span>
+configManta.py --bam aln.sorted.bam --referenceFasta ref.fa --callRegions regions.bed.gz --runDir manta
+manta/runWorkflow.py -j 16
+<span class="c"># result: manta/results/variants/diploidSV.vcf.gz</span>
+
+<span class="c"># TIDDIT: needs "bwa index ref.fa" first</span>
+tiddit --sv --bam aln.sorted.bam --ref ref.fa -o tiddit_out --threads 16
+grep -E "^#|PASS" tiddit_out.vcf &gt; tiddit_pass.vcf</pre></div>
+  <p><b>Where short reads fail.</b> If the same sequence stands on both sides of a breakpoint, the reads fit in more than one place and the signs vanish. The Manta guide says that its power to find the exact breakpoint falls to zero as that repeat approaches the read length, and its power to detect the variant at all falls to nearly zero as the repeat approaches the fragment length. It also lists most length changes of tandem repeats as not detectable, and inversions below about 200 bases as hard. Large insertions are noticed, but their sequence is not fully assembled.</p>
+  <div class="note"><b>In our projects.</b> We had short reads (pairs of 150 bases) and two independent long-read runs of one animal, species A. At the variants that both long-read runs agreed on, we counted the odd pairs and clipped reads in the short reads. <b>Outside tandem repeats more than nine variants in ten left at least three such reads; inside tandem repeats only about a third of the deletions and about half of the insertions did.</b> At random places the chance rate was a few percent for deletions, and higher, about one in seven, for insertions, whose signs are less specific. This measures the evidence, not the programs: a caller can find at most what the reads show, and will usually find less.</div>
+  <p><b>Practical rules.</b></p>
+  <ul>
+    <li><b>Long reads of the same animal? Use them</b> for structural variants, with a long-read caller such as Sniffles2. Short-read callers are for the samples that have only short reads, for example many individuals of a population.</li>
+    <li><b>Map to the same species.</b> Against a relative's genome, every difference between the species also shows up as a variant.</li>
+    <li><b>Draft assemblies:</b> give Manta only the long contigs. Its guide warns of runtime problems with many small ones. TIDDIT skips contigs under 10,000 bases by default.</li>
+    <li><b>A variant in all reads can be an assembly error.</b> If the animal is the one that was assembled, a true variant is expected in about half of the reads. When all reads disagree with the reference, suspect a wrong join.</li>
+    <li><b>Do not read the type literally.</b> Manta names a variant by the pattern of its breakpoint and does not check read depth. Look at the important calls in IGV.</li>
+  </ul>
+  <p class="note">Independent tests: <a href="https://doi.org/10.1038/s41467-019-11146-4">Cameron et al. 2019</a> recommend callers that combine several kinds of evidence with assembly, and name Manta and GRIDSS as strong candidates. <a href="https://doi.org/10.1186/s13059-019-1720-5">Kosugi et al. 2019</a> compared 69 algorithms and place Manta among the good ones for deletions of diverse sizes, and TIDDIT for large deletions. Cameron et al. also find that simple tandem repeats hurt the callers far more than SINEs or LINEs do, and that keeping only the calls shared by several programs does not reliably beat the best single program. TIDDIT is described in <a href="https://doi.org/10.12688/f1000research.11168.2">Eisfeldt et al. 2017</a>. These tests used human data.</p>
 </section>

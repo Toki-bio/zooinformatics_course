@@ -411,3 +411,90 @@
   $('s09-igv-mode').addEventListener('change', function (e) { state.mode = e.target.value; render(); });
   render();
 })();
+
+(function () {
+  /* s09 figure 4: one fragment across a structural-variant breakpoint.
+     The donor DNA is a list of reference pieces {c: chromosome, s, e, rev}; c = 'new' is inserted sequence that maps elsewhere. */
+  var $ = function (id) { return document.getElementById(id); };
+  if (typeof document === 'undefined' || !$('s09-stv')) return;
+  var MINP = 30;
+  var EV = {
+    del: { j: 1000, name: 'deletion of 600 bases', p: [{ c: 1, s: 0, e: 1000 }, { c: 1, s: 1600, e: 2600 }] },
+    ins: { j: 1000, name: 'insertion of 600 bases', p: [{ c: 1, s: 0, e: 1000 }, { c: 'new', s: 0, e: 600 }, { c: 1, s: 1000, e: 2600 }] },
+    dup: { j: 1600, name: 'tandem duplication of 600 bases', p: [{ c: 1, s: 0, e: 1600 }, { c: 1, s: 1000, e: 2600 }] },
+    inv: { j: 1000, name: 'inversion of 600 bases', p: [{ c: 1, s: 0, e: 1000 }, { c: 1, s: 1000, e: 1600, rev: true }, { c: 1, s: 1600, e: 2600 }] },
+    tra: { j: 1000, name: 'translocation', p: [{ c: 1, s: 0, e: 1000 }, { c: 2, s: 600, e: 1600 }] }
+  };
+  var st = { ev: 'del', off: 160, frag: 320, read: 150 };
+  function pieces(ev, a, b) { // donor interval -> reference pieces
+    var o = [], d = 0;
+    EV[ev].p.forEach(function (q) {
+      var n = q.e - q.s, x = Math.max(a, d), y = Math.min(b, d + n);
+      if (x < y) o.push(q.rev ? { c: q.c, s: q.e - (y - d), e: q.e - (x - d), rev: true, a: x, b: y } : { c: q.c, s: q.s + x - d, e: q.s + y - d, rev: false, a: x, b: y });
+      d += n;
+    });
+    return o;
+  }
+  function judge() {
+    var J = EV[st.ev].j, s = J - st.off;
+    var R = [pieces(st.ev, s, s + st.read), pieces(st.ev, s + st.frag - st.read, s + st.frag)];
+    var split = false, clip = false, main = R.map(function (r) {
+      if (r.length > 1) { if (r.filter(function (p) { return p.e - p.s >= MINP; }).length > 1) split = true; else clip = true; }
+      return r.slice().sort(function (x, y) { return (y.e - y.s) - (x.e - x.s); })[0];
+    });
+    var a = main[0], b = main[1], pair = '';
+    if (a.c !== b.c) pair = (a.c === 'new' || b.c === 'new') ? 'one read lies in the inserted sequence, so it maps elsewhere or not at all' : 'the two reads map to different chromosomes';
+    else if (a.c !== 'new') {
+      var fa = !a.rev, fb = !!b.rev; // read 1 forward on the donor, read 2 reverse: fb = read 2 forward on the reference
+      if (fa === fb) pair = 'both reads point the same way';
+      else if (a.s > b.s && fa) pair = 'the reads point away from each other';
+      else { var t = Math.max(a.e, b.e) - Math.min(a.s, b.s); if (t > st.frag + 150) pair = 'they map about ' + t + ' bases apart (outer ends), not ' + st.frag; }
+    }
+    return { R: R, split: split, clip: clip, pair: pair, crosses: st.off > 0 && st.off < st.frag, s: s };
+  }
+  function render() {
+    var J = EV[st.ev].j, r = judge(), k = 600 / 2600, X = function (x) { return 20 + x * k; }, h = '';
+    var dl = EV[st.ev].p.reduce(function (z, p) { return z + p.e - p.s; }, 0), kd = 600 / Math.max(dl, 2600), XD = function (x) { return 20 + x * kd; };
+    var col = ['var(--accent)', 'var(--het)'];
+    function bar(x, w, y, c, op) { return '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + Math.max(w, 2).toFixed(1) + '" height="11" rx="2" fill="' + c + '"' + (op ? ' opacity="' + op + '"' : '') + '/>'; }
+    function arrow(x1, x2, y, c, left) { var t = left ? x1 : x2, d = left ? -7 : 7; return '<path d="M' + t.toFixed(1) + ' ' + (y - 2) + 'L' + (t + d).toFixed(1) + ' ' + (y + 5.5) + 'L' + t.toFixed(1) + ' ' + (y + 13) + 'Z" fill="' + c + '"/>'; }
+    h += '<text x="20" y="16" font-size="12" fill="var(--muted)">the animal\'s DNA</text>';
+    h += '<line x1="20" x2="' + XD(dl).toFixed(1) + '" y1="62" y2="62" stroke="var(--fg)" stroke-width="3"/>';
+    var d = 0; EV[st.ev].p.forEach(function (p) { if (p.c !== 1 || p.rev) h += '<line x1="' + XD(d).toFixed(1) + '" x2="' + XD(d + p.e - p.s).toFixed(1) + '" y1="62" y2="62" stroke="var(--rep)" stroke-width="6"/>'; d += p.e - p.s; });
+    h += '<line x1="' + XD(J).toFixed(1) + '" x2="' + XD(J).toFixed(1) + '" y1="24" y2="70" stroke="var(--bad)" stroke-dasharray="3 3"/><text x="' + (XD(J) + 5).toFixed(1) + '" y="84" font-size="12" fill="var(--bad)">breakpoint</text>';
+    var s1 = r.s, e1 = r.s + st.read, s2 = r.s + st.frag - st.read, e2 = r.s + st.frag;
+    h += bar(XD(s1), (e1 - s1) * kd, 28, col[0]) + arrow(XD(s1), XD(e1), 28, col[0], false) + bar(XD(s2), (e2 - s2) * kd, 44, col[1]) + arrow(XD(s2), XD(e2), 44, col[1], true);
+    h += '<text x="20" y="112" font-size="12" fill="var(--muted)">the reference' + (st.ev === 'tra' ? ': chromosome 1 (top), chromosome 2 (bottom)' : '') + '</text>';
+    h += '<line x1="20" x2="620" y1="160" y2="160" stroke="var(--fg)" stroke-width="3"/>';
+    if (st.ev === 'tra') h += '<line x1="20" x2="620" y1="205" y2="205" stroke="var(--rep)" stroke-width="3"/>';
+    else if (st.ev !== 'ins') h += '<line x1="' + X(1000).toFixed(1) + '" x2="' + X(1600).toFixed(1) + '" y1="160" y2="160" stroke="var(--rep)" stroke-width="6"/>';
+    r.R.forEach(function (ps, i) {
+      ps.forEach(function (p) {
+        if (p.c === 'new' || p.e - p.s < MINP) return;
+        var y = (p.c === 2 ? 168 : 122) + i * 16, left = (i === 1) !== !!p.rev;
+        h += bar(X(p.s), (p.e - p.s) * k, y, col[i]) + arrow(X(p.s), X(p.e), y, col[i], left);
+      });
+    });
+    $('s09-stv').innerHTML = h;
+    var t = '<strong>' + EV[st.ev].name.charAt(0).toUpperCase() + EV[st.ev].name.slice(1) + '.</strong> ';
+    if (!r.crosses) t += 'The fragment does not cross the breakpoint: a normal pair, no evidence.';
+    else {
+      var o = [];
+      if (r.split) o.push('<strong>split read</strong>: one read maps in two pieces');
+      if (r.clip) o.push('<strong>clipped read</strong>: one end is too short to be placed');
+      if (r.pair) o.push('<strong>discordant pair</strong>: ' + r.pair);
+      t += o.length ? o.join('; ') + '.' : 'The pair crosses the breakpoint, but nothing looks odd enough.';
+    }
+    $('s09-stv-out').innerHTML = '<div style="grid-column:1/-1">' + t + '</div>';
+    Object.keys(EV).forEach(function (e) { $('s09-stv-' + e).setAttribute('aria-pressed', e === st.ev); });
+  }
+  Object.keys(EV).forEach(function (e) { $('s09-stv-' + e).addEventListener('click', function () { st.ev = e; render(); }); });
+  [['off', 'off'], ['frag', 'frag'], ['read', 'read']].forEach(function (z) {
+    $('s09-stv-' + z[0]).addEventListener('input', function (e) {
+      st[z[1]] = +e.target.value;
+      if (z[0] === 'frag') { $('s09-stv-off').max = st.frag; st.off = Math.min(st.off, st.frag); $('s09-stv-off').value = st.off; $('s09-stv-off-o').textContent = st.off; }
+      $('s09-stv-' + z[0] + '-o').textContent = e.target.value; render();
+    });
+  });
+  render();
+})();

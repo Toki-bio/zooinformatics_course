@@ -218,7 +218,7 @@ img{max-width:100%}
     <li><div><b>Alignment as scoring</b><a href="#s06">section 6</a><div class="d">Dot plots, Needleman-Wunsch, Smith-Waterman, affine gaps, log-odds scores, E-values and bit scores, with ssearch36 as the exhaustive reference.</div><div class="t">ssearch36 · ggsearch36 · EMBOSS dotmatcher</div></div></li>
     <li><div><b>Seed and extend: FASTA and BLAST</b><a href="#s07">section 7</a><div class="d">ktup and diagonals, BLAST words and X-drop, the blastn tasks and their defaults, spaced seeds, and which copies a heuristic loses.</div><div class="t">fasta36 · blastn · megablast · dc-megablast</div></div></li>
     <li><div><b>Indexing a genome</b><a href="#s08">section 8</a><div class="d">Suffix array, Burrows-Wheeler transform and backward search, the FM-index of bwa and bowtie2, minimizers and chaining in minimap2, and what each index costs.</div><div class="t">bwa index · bowtie2-build · minimap2 -d</div></div></li>
-    <li><div><b>Mappers in practice</b><a href="#s09">section 9</a><div class="d">bwa mem, bwa-mem2, bowtie2 and minimap2 presets; SAM, BAM and PAF; mapping quality and its formula; secondary and supplementary alignments; what repeats do; reading the reads in IGV.</div><div class="t">bwa mem · bwa-mem2 · bowtie2 · minimap2 · samtools · IGV</div></div></li>
+    <li><div><b>Mappers in practice</b><a href="#s09">section 9</a><div class="d">bwa mem, bwa-mem2, bowtie2 and minimap2 presets; SAM, BAM and PAF; mapping quality and its formula; secondary and supplementary alignments; what repeats do; reading the reads in IGV; structural variants from odd mappings.</div><div class="t">bwa mem · bwa-mem2 · bowtie2 · minimap2 · samtools · IGV · Manta · TIDDIT</div></div></li>
     <li><div><b>Comparing whole data sets</b><a href="#s10">section 10</a><div class="d">k-mer databases, BBDuk screening, Kraken2 classification, Mash sketches and the Mash distance, sourmash.</div><div class="t">Meryl · KMC · BBDuk · Kraken2 · Mash · sourmash</div></div></li>
     <li><div><b>Choosing the tool</b><a href="#s11">section 11</a><div class="d">Three questions before running anything, a decision helper by question, target size and frequency, and the common mistakes.</div><div class="t">decision helper · samtools view · blastn-short</div></div></li>
   </ol>
@@ -1482,6 +1482,66 @@ samtools index aln.sorted.bam        <span class="c"># writes aln.sorted.bam.bai
     <div class="readout" id="s09-igv-out" aria-live="polite"></div>
     <figcaption>Things to try. In the error example, lower the threshold until the place where two reads agree turns coloured. In the deletion example, show the soft-clipped bases, then colour by pair orientation: the red reads turn grey, because their orientation is normal and only their distance is wrong.</figcaption>
   </figure>
+
+  <h3 id="s09-stv-h">Odd mappings as evidence: structural variants with Manta and TIDDIT</h3>
+  <p>The deletion in the last figure left two signs: pairs too far apart, and reads clipped at one base. Programs can collect such signs over a whole genome. A <dfn>structural variant</dfn> (SV) is a change of about 50 bases or more: a deletion, an insertion, a tandem duplication (a piece copied next to itself), an inversion (a piece turned around) or a translocation (a piece joined to another chromosome). Each creates a <dfn>breakpoint</dfn>, a place where two pieces of DNA touch that do not touch in the reference. A read or a read pair that crosses it cannot map normally.</p>
+  <ul>
+    <li><b>Discordant pair:</b> the breakpoint lies between the two reads. Each read maps well, but their distance or direction is wrong.</li>
+    <li><b>Split read:</b> the breakpoint lies inside a read. One piece maps on each side (primary and supplementary line, see above), or the shorter piece is only clipped.</li>
+  </ul>
+
+  <figure id="s09-fig4">
+    <div class="tool-head"><span class="tool-tag">Toy</span><b>One fragment across a breakpoint</b></div>
+    <p class="tool-note">The top line is the animal's own DNA, with the breakpoint marked. The lower line is the reference, where the mapper places the reads. Choose a variant and slide the fragment over the breakpoint. Pieces shorter than 30 bases are drawn as clipped, because bwa mem does not report an alignment that scores below 30 by default.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Variant">
+        <button type="button" id="s09-stv-del">Deletion</button>
+        <button type="button" id="s09-stv-ins">Insertion</button>
+        <button type="button" id="s09-stv-dup">Tandem duplication</button>
+        <button type="button" id="s09-stv-inv">Inversion</button>
+        <button type="button" id="s09-stv-tra">Translocation</button>
+      </div>
+      <label>Bases of the fragment left of the breakpoint<input id="s09-stv-off" type="range" min="0" max="320" step="5" value="160"><output id="s09-stv-off-o">160</output></label>
+      <label>Fragment length<input id="s09-stv-frag" type="range" min="300" max="600" step="10" value="320"><output id="s09-stv-frag-o">320</output></label>
+      <label>Read length<input id="s09-stv-read" type="range" min="50" max="150" step="5" value="150"><output id="s09-stv-read-o">150</output></label>
+    </div>
+    <div class="svgbox"><svg id="s09-stv" viewBox="0 0 640 215" width="100%" style="min-width:520px" role="img" aria-label="A read pair on the animal's DNA and the places where it maps on the reference"></svg></div>
+    <div class="readout" id="s09-stv-out" aria-live="polite"></div>
+    <figcaption>With 150-base reads and 320-base fragments almost the whole fragment is read, so more than half of the fragments that cross the breakpoint give a split read. Make the reads short or the fragment long, and most give a discordant pair instead. That is why good programs use both signs.</figcaption>
+  </figure>
+
+  <p>Two free programs that work this way, from their documentation and code:</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Manta 1.6.0</th><th>TIDDIT 3.10.0</th></tr></thead>
+    <tbody>
+      <tr><td>Evidence</td><td>Discordant pairs and split reads, then local assembly of the reads at each breakpoint</td><td>Discordant pairs, split reads and local assembly, grouped into clusters; read depth helps to classify and filter</td></tr>
+      <tr><td>Smallest variant</td><td>Scored from 50 bases; smaller indels (from 8) are only listed as candidates</td><td>50 bases (<code>-z</code>)</td></tr>
+      <tr><td>Evidence needed</td><td>3 observations</td><td>3 pairs (<code>-p</code>), 3 split reads (<code>-r</code>)</td></tr>
+      <tr><td>Strong at</td><td>Deletions of all sizes and insertions, with exact breakpoints</td><td>Variants above 1,000 bases. The authors write that it "does not perform well on small variants"</td></tr>
+      <tr><td>Input</td><td>Sorted, indexed BAM of pairs whose reads point towards each other; the reference used for mapping</td><td>Sorted BAM and the same reference; a bwa index for the assembly step (or <code>--skip_assembly</code>)</td></tr>
+      <tr><td>Time given by the authors</td><td>Human genome at 50×: under 20 minutes on 20 cores</td><td>Human genome at 30×: typically within 5 hours, under 10 GB of memory</td></tr>
+      <tr><td>Maintenance</td><td>Last release 2019; the repository was archived (read-only) in October 2025</td><td>Maintained; this version is from December 2026</td></tr>
+    </tbody>
+  </table></div>
+  <div class="code"><button type="button">copy</button><pre><span class="c"># Manta: configure, then run. regions.bed.gz (bgzip + tabix) lists the long contigs only</span>
+configManta.py --bam aln.sorted.bam --referenceFasta ref.fa --callRegions regions.bed.gz --runDir manta
+manta/runWorkflow.py -j 16
+<span class="c"># result: manta/results/variants/diploidSV.vcf.gz</span>
+
+<span class="c"># TIDDIT: needs "bwa index ref.fa" first</span>
+tiddit --sv --bam aln.sorted.bam --ref ref.fa -o tiddit_out --threads 16
+grep -E "^#|PASS" tiddit_out.vcf &gt; tiddit_pass.vcf</pre></div>
+  <p><b>Where short reads fail.</b> If the same sequence stands on both sides of a breakpoint, the reads fit in more than one place and the signs vanish. The Manta guide says that its power to find the exact breakpoint falls to zero as that repeat approaches the read length, and its power to detect the variant at all falls to nearly zero as the repeat approaches the fragment length. It also lists most length changes of tandem repeats as not detectable, and inversions below about 200 bases as hard. Large insertions are noticed, but their sequence is not fully assembled.</p>
+  <div class="note"><b>In our projects.</b> We had short reads (pairs of 150 bases) and two independent long-read runs of one animal, species A. At the variants that both long-read runs agreed on, we counted the odd pairs and clipped reads in the short reads. <b>Outside tandem repeats more than nine variants in ten left at least three such reads; inside tandem repeats only about a third of the deletions and about half of the insertions did.</b> At random places the chance rate was a few percent for deletions, and higher, about one in seven, for insertions, whose signs are less specific. This measures the evidence, not the programs: a caller can find at most what the reads show, and will usually find less.</div>
+  <p><b>Practical rules.</b></p>
+  <ul>
+    <li><b>Long reads of the same animal? Use them</b> for structural variants, with a long-read caller such as Sniffles2. Short-read callers are for the samples that have only short reads, for example many individuals of a population.</li>
+    <li><b>Map to the same species.</b> Against a relative's genome, every difference between the species also shows up as a variant.</li>
+    <li><b>Draft assemblies:</b> give Manta only the long contigs. Its guide warns of runtime problems with many small ones. TIDDIT skips contigs under 10,000 bases by default.</li>
+    <li><b>A variant in all reads can be an assembly error.</b> If the animal is the one that was assembled, a true variant is expected in about half of the reads. When all reads disagree with the reference, suspect a wrong join.</li>
+    <li><b>Do not read the type literally.</b> Manta names a variant by the pattern of its breakpoint and does not check read depth. Look at the important calls in IGV.</li>
+  </ul>
+  <p class="note">Independent tests: <a href="https://doi.org/10.1038/s41467-019-11146-4">Cameron et al. 2019</a> recommend callers that combine several kinds of evidence with assembly, and name Manta and GRIDSS as strong candidates. <a href="https://doi.org/10.1186/s13059-019-1720-5">Kosugi et al. 2019</a> compared 69 algorithms and place Manta among the good ones for deletions of diverse sizes, and TIDDIT for large deletions. Cameron et al. also find that simple tandem repeats hurt the callers far more than SINEs or LINEs do, and that keeping only the calls shared by several programs does not reliably beat the best single program. TIDDIT is described in <a href="https://doi.org/10.12688/f1000research.11168.2">Eisfeldt et al. 2017</a>. These tests used human data.</p>
 </section>
 
 <!-- ============ 10-sketches ============ -->
@@ -3988,6 +4048,93 @@ all();
   $('s09-igv-thr').addEventListener('input', function (e) { state.thr = +e.target.value; $('s09-igv-thr-o').textContent = state.thr.toFixed(2); render(); });
   $('s09-igv-clip').addEventListener('change', function (e) { state.clips = e.target.checked; render(); });
   $('s09-igv-mode').addEventListener('change', function (e) { state.mode = e.target.value; render(); });
+  render();
+})();
+
+(function () {
+  /* s09 figure 4: one fragment across a structural-variant breakpoint.
+     The donor DNA is a list of reference pieces {c: chromosome, s, e, rev}; c = 'new' is inserted sequence that maps elsewhere. */
+  var $ = function (id) { return document.getElementById(id); };
+  if (typeof document === 'undefined' || !$('s09-stv')) return;
+  var MINP = 30;
+  var EV = {
+    del: { j: 1000, name: 'deletion of 600 bases', p: [{ c: 1, s: 0, e: 1000 }, { c: 1, s: 1600, e: 2600 }] },
+    ins: { j: 1000, name: 'insertion of 600 bases', p: [{ c: 1, s: 0, e: 1000 }, { c: 'new', s: 0, e: 600 }, { c: 1, s: 1000, e: 2600 }] },
+    dup: { j: 1600, name: 'tandem duplication of 600 bases', p: [{ c: 1, s: 0, e: 1600 }, { c: 1, s: 1000, e: 2600 }] },
+    inv: { j: 1000, name: 'inversion of 600 bases', p: [{ c: 1, s: 0, e: 1000 }, { c: 1, s: 1000, e: 1600, rev: true }, { c: 1, s: 1600, e: 2600 }] },
+    tra: { j: 1000, name: 'translocation', p: [{ c: 1, s: 0, e: 1000 }, { c: 2, s: 600, e: 1600 }] }
+  };
+  var st = { ev: 'del', off: 160, frag: 320, read: 150 };
+  function pieces(ev, a, b) { // donor interval -> reference pieces
+    var o = [], d = 0;
+    EV[ev].p.forEach(function (q) {
+      var n = q.e - q.s, x = Math.max(a, d), y = Math.min(b, d + n);
+      if (x < y) o.push(q.rev ? { c: q.c, s: q.e - (y - d), e: q.e - (x - d), rev: true, a: x, b: y } : { c: q.c, s: q.s + x - d, e: q.s + y - d, rev: false, a: x, b: y });
+      d += n;
+    });
+    return o;
+  }
+  function judge() {
+    var J = EV[st.ev].j, s = J - st.off;
+    var R = [pieces(st.ev, s, s + st.read), pieces(st.ev, s + st.frag - st.read, s + st.frag)];
+    var split = false, clip = false, main = R.map(function (r) {
+      if (r.length > 1) { if (r.filter(function (p) { return p.e - p.s >= MINP; }).length > 1) split = true; else clip = true; }
+      return r.slice().sort(function (x, y) { return (y.e - y.s) - (x.e - x.s); })[0];
+    });
+    var a = main[0], b = main[1], pair = '';
+    if (a.c !== b.c) pair = (a.c === 'new' || b.c === 'new') ? 'one read lies in the inserted sequence, so it maps elsewhere or not at all' : 'the two reads map to different chromosomes';
+    else if (a.c !== 'new') {
+      var fa = !a.rev, fb = !!b.rev; // read 1 forward on the donor, read 2 reverse: fb = read 2 forward on the reference
+      if (fa === fb) pair = 'both reads point the same way';
+      else if (a.s > b.s && fa) pair = 'the reads point away from each other';
+      else { var t = Math.max(a.e, b.e) - Math.min(a.s, b.s); if (t > st.frag + 150) pair = 'they map about ' + t + ' bases apart (outer ends), not ' + st.frag; }
+    }
+    return { R: R, split: split, clip: clip, pair: pair, crosses: st.off > 0 && st.off < st.frag, s: s };
+  }
+  function render() {
+    var J = EV[st.ev].j, r = judge(), k = 600 / 2600, X = function (x) { return 20 + x * k; }, h = '';
+    var dl = EV[st.ev].p.reduce(function (z, p) { return z + p.e - p.s; }, 0), kd = 600 / Math.max(dl, 2600), XD = function (x) { return 20 + x * kd; };
+    var col = ['var(--accent)', 'var(--het)'];
+    function bar(x, w, y, c, op) { return '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + Math.max(w, 2).toFixed(1) + '" height="11" rx="2" fill="' + c + '"' + (op ? ' opacity="' + op + '"' : '') + '/>'; }
+    function arrow(x1, x2, y, c, left) { var t = left ? x1 : x2, d = left ? -7 : 7; return '<path d="M' + t.toFixed(1) + ' ' + (y - 2) + 'L' + (t + d).toFixed(1) + ' ' + (y + 5.5) + 'L' + t.toFixed(1) + ' ' + (y + 13) + 'Z" fill="' + c + '"/>'; }
+    h += '<text x="20" y="16" font-size="12" fill="var(--muted)">the animal\'s DNA</text>';
+    h += '<line x1="20" x2="' + XD(dl).toFixed(1) + '" y1="62" y2="62" stroke="var(--fg)" stroke-width="3"/>';
+    var d = 0; EV[st.ev].p.forEach(function (p) { if (p.c !== 1 || p.rev) h += '<line x1="' + XD(d).toFixed(1) + '" x2="' + XD(d + p.e - p.s).toFixed(1) + '" y1="62" y2="62" stroke="var(--rep)" stroke-width="6"/>'; d += p.e - p.s; });
+    h += '<line x1="' + XD(J).toFixed(1) + '" x2="' + XD(J).toFixed(1) + '" y1="24" y2="70" stroke="var(--bad)" stroke-dasharray="3 3"/><text x="' + (XD(J) + 5).toFixed(1) + '" y="84" font-size="12" fill="var(--bad)">breakpoint</text>';
+    var s1 = r.s, e1 = r.s + st.read, s2 = r.s + st.frag - st.read, e2 = r.s + st.frag;
+    h += bar(XD(s1), (e1 - s1) * kd, 28, col[0]) + arrow(XD(s1), XD(e1), 28, col[0], false) + bar(XD(s2), (e2 - s2) * kd, 44, col[1]) + arrow(XD(s2), XD(e2), 44, col[1], true);
+    h += '<text x="20" y="112" font-size="12" fill="var(--muted)">the reference' + (st.ev === 'tra' ? ': chromosome 1 (top), chromosome 2 (bottom)' : '') + '</text>';
+    h += '<line x1="20" x2="620" y1="160" y2="160" stroke="var(--fg)" stroke-width="3"/>';
+    if (st.ev === 'tra') h += '<line x1="20" x2="620" y1="205" y2="205" stroke="var(--rep)" stroke-width="3"/>';
+    else if (st.ev !== 'ins') h += '<line x1="' + X(1000).toFixed(1) + '" x2="' + X(1600).toFixed(1) + '" y1="160" y2="160" stroke="var(--rep)" stroke-width="6"/>';
+    r.R.forEach(function (ps, i) {
+      ps.forEach(function (p) {
+        if (p.c === 'new' || p.e - p.s < MINP) return;
+        var y = (p.c === 2 ? 168 : 122) + i * 16, left = (i === 1) !== !!p.rev;
+        h += bar(X(p.s), (p.e - p.s) * k, y, col[i]) + arrow(X(p.s), X(p.e), y, col[i], left);
+      });
+    });
+    $('s09-stv').innerHTML = h;
+    var t = '<strong>' + EV[st.ev].name.charAt(0).toUpperCase() + EV[st.ev].name.slice(1) + '.</strong> ';
+    if (!r.crosses) t += 'The fragment does not cross the breakpoint: a normal pair, no evidence.';
+    else {
+      var o = [];
+      if (r.split) o.push('<strong>split read</strong>: one read maps in two pieces');
+      if (r.clip) o.push('<strong>clipped read</strong>: one end is too short to be placed');
+      if (r.pair) o.push('<strong>discordant pair</strong>: ' + r.pair);
+      t += o.length ? o.join('; ') + '.' : 'The pair crosses the breakpoint, but nothing looks odd enough.';
+    }
+    $('s09-stv-out').innerHTML = '<div style="grid-column:1/-1">' + t + '</div>';
+    Object.keys(EV).forEach(function (e) { $('s09-stv-' + e).setAttribute('aria-pressed', e === st.ev); });
+  }
+  Object.keys(EV).forEach(function (e) { $('s09-stv-' + e).addEventListener('click', function () { st.ev = e; render(); }); });
+  [['off', 'off'], ['frag', 'frag'], ['read', 'read']].forEach(function (z) {
+    $('s09-stv-' + z[0]).addEventListener('input', function (e) {
+      st[z[1]] = +e.target.value;
+      if (z[0] === 'frag') { $('s09-stv-off').max = st.frag; st.off = Math.min(st.off, st.frag); $('s09-stv-off').value = st.off; $('s09-stv-off-o').textContent = st.off; }
+      $('s09-stv-' + z[0] + '-o').textContent = e.target.value; render();
+    });
+  });
   render();
 })();
 /* ==== 10-sketches ==== */
