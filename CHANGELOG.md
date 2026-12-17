@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-17
-- Lesson 08 section 09: new subsection "Odd mappings as evidence: structural variants with Manta and TIDDIT" (discordant pairs and split reads, interactive figure, comparison table, limits in repeats, practical rules).
+- Lesson 08 section 09: new subsection "Odd mappings as evidence: structural variants with Manta and TIDDIT" (discordant pairs and split reads, interactive figure, comparison table, limits in repeats, practical rules), with the result of our own run of both programs: good for deletions outside tandem repeats, poor for insertions; joins between contigs that are really inserted repeats; repeated TIDDIT calls.
 
 ## 2026-12-14
 - Lesson 03 section 07: new subsections "How TOGA2 decides, rule by rule" (the 11 rules of `classify_projection` in order, with their thresholds, read from the TOGA2 v2.0.11 code), "When only a few exons align" (Missing vs Deleted exons, coverage tie-break between copies, best isoform wins) and "Two calls to check before believing them" (L with no exon aligned at a local inversion; M at mis-ordered contigs, public hedgehog assembly). TOGA2 version line updated to v2.0.12.
